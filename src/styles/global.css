@@ -1,0 +1,10 @@
+@import '@fontsource-variable/museomoderno';
+@import '@fontsource-variable/noto-sans';
+:root{--heading:'MuseoModerno Variable',sans-serif;--ink:#112a36;--blue:#2330d1;color:var(--ink);background:#dce9e6;font:16px 'Noto Sans Variable',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden}
+button,a{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+:focus-visible{outline:3px solid #ffba00;outline-offset:3px}
+main{position:fixed;inset:0;overflow:hidden;user-select:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

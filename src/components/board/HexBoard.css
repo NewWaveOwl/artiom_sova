@@ -1,0 +1,5 @@
+.world{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.terrain{position:absolute;left:-1010.4px;top:-714px;width:2064px;height:1332px;pointer-events:none}
+.unit{position:absolute;width:96px;left:-48px;top:-84px;image-rendering:pixelated}
+.active{background:url('../../assets/game/ActiveUnitRing.svg') center bottom /70px 20px no-repeat;animation:spawn .45s ease-out}
+@keyframes spawn{from{translate:0 -60px;opacity:0}}
