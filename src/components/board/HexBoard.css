@@ -1,5 +1,14 @@
-.world{position:absolute;left:50%;top:50%;transform-origin:0 0}
-.terrain{position:absolute;left:-1010.4px;top:-714px;width:2064px;height:1332px;pointer-events:none}
-.unit{position:absolute;width:96px;left:-48px;top:-84px;image-rendering:pixelated}
+.viewport{position:absolute;inset:0;overflow:clip;touch-action:none;background:#bfd6d4}
+.world{position:absolute;left:50%;top:50%;transform-origin:0 0;transition:transform .3s ease}
+.terrain{position:absolute;left:-1010.4px;top:-714px;width:2064px;height:1332px;pointer-events:none;opacity:.94}
+.unit{position:absolute;width:96px;height:96px;margin:-84px 0 0 -48px;transition:left .32s,top .32s;z-index:3}
+.unit img{width:100%;image-rendering:pixelated;pointer-events:none}
 .active{background:url('../../assets/game/ActiveUnitRing.svg') center bottom /70px 20px no-repeat;animation:spawn .45s ease-out}
 @keyframes spawn{from{translate:0 -60px;opacity:0}}
+.hex{position:absolute;width:72px;height:52px;margin:-26px 0 0 -36px;background:url('../../assets/game/ReachableTileCenter2.svg') center /6px no-repeat,url('../../assets/game/ReachableHex2.svg') center/contain no-repeat;z-index:2;filter:drop-shadow(0 0 4px white)}
+.hex:hover,.hex:focus-visible{background-color:#a7adf8bb;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}
+.glass{background:#f2f6f1f5;border:1px solid #bacccd;border-radius:15px;box-shadow:0 4px 18px #112a361c}
+.camera{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap;font:bold 12px 'Noto Sans Variable'}
+.camera button{min-width:40px;height:40px}
+.camera button:first-child,.camera button:last-child{font-size:20px}
+.glass button:hover,button.glass:hover{color:var(--blue)}
