@@ -1,0 +1,15 @@
+.atlas{position:absolute;inset:0;background:#bcd5d4;display:grid;place-items:center}
+.map{position:relative;width:min(100vw,155dvh)}
+.map img{display:block;width:100%}
+.map button{position:absolute;transform:translate(-50%,-50%);color:white;font-size:13px;font-weight:bold;background:#102128ef;border-radius:5px;border:1px solid white;padding:5px 7px}
+.map .region{font-size:15px;border:0;padding:6px 12px}
+.map button:hover{outline:3px solid #ffba00;z-index:1}
+.atlas .glass{position:absolute;padding:13px 18px;border-radius:6px;font-weight:700}
+.atlas header{top:18px;left:20px;font:26px var(--heading)!important;border-left:5px solid var(--blue)}
+.atlas small{display:block;font:600 12px 'Noto Sans Variable';color:#466370}
+.ground{right:20px;top:18px}
+.atlas footer{bottom:20px;left:20px}
+@media(max-width:750px){.map{width:124vw;left:-12vw}.atlas{display:flex}.map .region{font-size:10px;padding:3px}.map button{font-size:11px;padding:4px}.atlas header{font-size:18px!important;left:8px}.atlas .glass{padding:9px}.ground{right:8px;font-size:13px}.atlas small{font-size:10px}}
+@media(max-height:520px){.atlas footer{display:none}.map .region{font-size:10px}}
+.map{flex-shrink:0}
+@media(max-width:750px){.map button:not(.region){padding:3px;font-size:10px}.map .region{font-size:9px}}

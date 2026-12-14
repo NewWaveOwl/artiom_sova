@@ -5,6 +5,11 @@ import {resolveAbility} from '../../actions/resolveAbility';
 import {sprite} from './Unit';
 import Reaction from './Reaction';
 import {vaults} from '../../data/vaults';
+import Hud from '../hud/Hud';
+import Guide from '../panels/Guide';
+import Profile from '../panels/Profile';
+import ProjectIndex from '../navigation/ProjectIndex';
+import Atlas from '../navigation/Atlas';
 import Beacon from './Beacon';
 import ProjectDrawer from '../panels/ProjectDrawer';
 import Unit from './Unit';
@@ -20,6 +25,10 @@ export default function HexBoard(){
  const [mode,setMode]=useState('idle');
  const [panel,setPanel]=useState(null);
  const vault=vaults.find(v=>v.id===tile);
+ const [preview,setPreview]=useState(null);
+ function focus(v){
+   setPanel(null);setPreview(v);camera.center(v.id);setMode('idle');
+ }
  const close=()=>setPanel(null);
  const camera=useCamera();
  const reachable=mode==='move'?neighbors(tile,{...units,...enemies}):[];
@@ -28,6 +37,7 @@ export default function HexBoard(){
    setMode('idle');
  }
  function select(name){
+   setPreview(null);
    setMode(name===selected && mode==='orbit'?'idle':'orbit');
    setGame({...game,selected:name});
    camera.center(units[name]);
@@ -37,6 +47,7 @@ export default function HexBoard(){
    setGame(advanceTurn(game,to));
    camera.center(to);setMode('idle');
  }
+ if(panel==='Atlas')return <Atlas close={close} focus={focus}/>;
  return <><section className="viewport" {...camera.events}>
  <div className="world" style={camera.style}>
   <img className="terrain" src={terrain} alt="Glacier Relay"/>
@@ -49,10 +60,14 @@ export default function HexBoard(){
   <Orbit {...{mode,tile,selected,setMode,select,ability,vault,setPanel}}/>
  </div>
  <output key={turn}>{message}</output>
- <div className="glass status"><small>ACTIVE ROBOT</small>{selected}</div>
+ <Hud {...{selected,setPanel,vault}} location={tile==='0,0'?'Landing':tile==='1,-1'?'Lookout':'Glacier Relay'}/>
+ {preview&&<button className="glass preview" onClick={()=>setPanel(preview)}>Open {preview.name} →</button>}
  <div className="camera glass"><button aria-label="Zoom out" onClick={()=>camera.zoom(.85)}>−</button>
- <button onClick={()=>camera.center(tile)}>Turn {turn} · Center</button>
+ <button onClick={()=>{setPreview(null);camera.center(tile)}}>Turn {turn} · Center</button>
  <button aria-label="Zoom in" onClick={()=>camera.zoom(1.18)}>+</button></div>
  </section>
- {panel&&<ProjectDrawer vault={panel} close={close}/>}</>
+ {panel==='Guide'&&<Guide close={close}/>}
+ {panel==='Profile'&&<Profile close={close}/>}
+ {panel==='Vaults'&&<ProjectIndex {...{close,setPanel}}/>}
+ {panel?.name&&<ProjectDrawer vault={panel} close={close}/>}</>
 }

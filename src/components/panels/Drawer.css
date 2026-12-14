@@ -18,3 +18,16 @@ dialog hr{border:0;border-top:1px solid #bacccd;margin:20px 0}
 dialog p{margin-bottom:32px}
 dialog a,.link{display:block;text-decoration:none;background:var(--color,#234149);color:white;font-weight:700;border-radius:6px;margin:8px 0;padding:12px 16px}
 dialog a:hover,.link:hover{filter:brightness(1.18);text-decoration:underline}
+.index h2{font-size:11px;text-transform:uppercase;margin:20px 0 4px}
+.index .link{width:100%;text-align:left;margin:5px 0;padding:9px}
+.index h1,.guide h1{margin-top:24px}
+dialog:has(.guide){width:min(100%,900px);border-left:6px solid #6564db}
+.guide>div{columns:2 310px;column-gap:28px}
+.guide section{break-inside:avoid;border-top:1px solid #bacccd;padding:10px 0;font-size:13px}
+.guide strong{font:18px var(--heading)}
+.guide b{float:right;color:#075c66}
+dialog:has(.profile){margin:auto auto auto 3vw;border-radius:16px;background:#162a30;color:white;height:auto;max-width:94%;border:1px solid #89d2dc}
+.profile img{float:left;width:38%;margin:10px 10% 40px 0;border:1px solid #89d2dc;border-radius:50%;box-shadow:0 0 0 12px #162a30,0 0 0 13px #6564db,0 0 0 21px #162a30,0 0 0 22px #aa4717;image-rendering:pixelated}
+.profile h1{font-size:clamp(28px,8vw,54px)}
+.profile p{clear:both;font-size:19px}
+.profile small{color:#89d2dc;margin:44px 0 20px}
