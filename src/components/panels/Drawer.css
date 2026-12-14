@@ -1,0 +1,20 @@
+dialog{margin:0 0 0 auto;border:0;padding:0;background:#f2f6f1;color:var(--ink);width:min(100%,520px);height:100dvh;max-height:none;max-width:none;overscroll-behavior:contain;user-select:text}
+dialog::backdrop{background:#112a3640}
+.close{position:absolute;right:14px;top:10px;font-size:14px;font-weight:700;padding:12px;z-index:1}
+dialog:has(article) .close{color:white}
+dialog article{background:#faf8f0;border-left:4px solid var(--accent);min-height:100%}
+dialog header{background:var(--color);padding:24px;color:white;font:23px var(--heading)}
+dialog small{display:block;font:700 13px 'Noto Sans Variable'}
+.artwork{display:flex;align-items:center;justify-content:flex-end;height:190px;position:relative}
+.artwork img{max-width:48%;max-height:94%;object-fit:contain}
+.art1 img{width:38%;image-rendering:pixelated}
+.art1 img:last-child{position:absolute;right:16%;top:0}
+.art1 img:first-child{margin-right:-10%}
+.art8 img{max-width:100%}
+.artwork strong{font:42px var(--heading)}
+dialog section{padding:28px;line-height:1.55}
+dialog h1{margin:0 0 8px;font:clamp(25px,6vw,38px)/1.2 var(--heading);overflow-wrap:anywhere}
+dialog hr{border:0;border-top:1px solid #bacccd;margin:20px 0}
+dialog p{margin-bottom:32px}
+dialog a,.link{display:block;text-decoration:none;background:var(--color,#234149);color:white;font-weight:700;border-radius:6px;margin:8px 0;padding:12px 16px}
+dialog a:hover,.link:hover{filter:brightness(1.18);text-decoration:underline}

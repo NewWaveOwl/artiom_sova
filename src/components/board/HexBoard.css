@@ -23,3 +23,9 @@
 @keyframes fire{0%,100%{opacity:0}25%,70%{opacity:1}}
 output:not(:empty){position:absolute;bottom:95px;left:50%;transform:translateX(-50%);padding:8px 15px;background:#112a36ed;color:white;border-radius:18px;text-align:center;font-size:13px;max-width:90%;width:max-content;pointer-events:none;animation:report 4s forwards}
 @keyframes report{80%{opacity:1}100%{opacity:0}}
+.beacon{position:absolute;pointer-events:none}
+.beacon img{position:absolute;transform:translate(-50%,-50%)}
+.beacon img+img{top:-20px;image-rendering:pixelated}
+.beacon b{position:absolute;top:10px;transform:translateX(-50%);color:white;white-space:nowrap;font-size:13px;padding:4px 10px;border-radius:3px;border-left:4px solid}
+.anchor:has(.orbit) .toggle,.anchor .toggle{top:44px}
+

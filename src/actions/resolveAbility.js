@@ -13,7 +13,7 @@ export function resolveAbility(game){
  // of the adjacent enemy. Never push onto another sprite.
  const target=Object.keys(enemies).find(key=>adjacent.includes(enemies[key]));
  if(!target)return fail('Move next to a hostile to use Displace.');
- const [destination]=neighbors(enemies[target],{...units,...enemies});
+ const destination=neighbors(enemies[target],{...units,...enemies}).find(id=>!game.beacons.includes(id));
  if(!destination)return fail('No open hex beside this hostile.');
  return {...next,enemies:{...enemies,[target]:destination},message:'Displaced '+target.replace(/\d/,'')};
 }
