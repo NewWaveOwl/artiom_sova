@@ -1,22 +1,154 @@
-.signature,.status,.location,nav{position:absolute;display:flex;align-items:center;gap:10px}
-.signature,.status,.location{font:23px/1.25 var(--heading);text-align:left}
-.signature{top:20px;left:22px;padding:10px 22px 8px 10px}
-.signature img{width:36px}
-.signature small,.location small,.status small{font:700 11px 'Noto Sans Variable';color:#466370;display:block}
-.status small,.location small{text-transform:uppercase;font-size:10px;margin-bottom:4px}
-.status{padding:6px 30px 6px 8px;font-size:20px}
-.status img{width:54px;background:#c6dcd8;border-radius:12px;image-rendering:pixelated}
-.location{display:block;bottom:22px;right:22px;padding:9px 16px;min-width:245px;font-size:20px;border-left:5px solid #a899d0}
-nav{top:24px;right:26px}
-nav button{display:flex;align-items:center;padding:9px;gap:7px;font:bold 14px 'Noto Sans Variable'}
-nav img{width:22px}
-.preview{position:absolute;bottom:108px;left:50%;transform:translateX(-50%);padding:10px 16px;font-weight:bold;white-space:nowrap}
-@media(max-width:720px){
- .signature{left:8px;top:10px;font-size:16px;padding:8px;gap:4px}
- .signature small{font-size:8px}.signature img{width:26px}
- nav{right:8px;top:10px;gap:4px}nav button{display:grid;justify-items:center;padding:5px 8px;gap:2px;font-size:10px;border-radius:12px}
- .location{display:none}.status{padding:5px;gap:4px;font-size:15px;left:8px;bottom:10px}.status img{width:36px}.status small{font-size:8px}
- .camera{right:8px;left:auto;bottom:10px;transform:none}
+.signature,
+.status,
+.location,
+nav {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-@media(max-width:365px){.signature img,.status img{display:none}}
-@media(max-height:500px){.location{display:none}.signature{top:6px;left:6px}nav{top:6px;right:6px}.status{bottom:6px;left:6px}.camera{bottom:6px}}
+.signature,
+.status,
+.location {
+  font: 23px/1.25 var(--heading);
+  text-align: left;
+}
+.signature {
+  top: 20px;
+  left: 22px;
+  padding: 10px 22px 8px 10px;
+}
+.signature img {
+  width: 36px;
+}
+.signature small,
+.location small,
+.status small {
+  font: 700 11px 'Noto Sans Variable';
+  color: #466370;
+  display: block;
+}
+.status small,
+.location small {
+  text-transform: uppercase;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.status {
+  padding: 6px 30px 6px 8px;
+  font-size: 20px;
+}
+.status img {
+  width: 54px;
+  background: #c6dcd8;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+.location {
+  display: block;
+  bottom: 22px;
+  right: 22px;
+  padding: 9px 16px;
+  min-width: 245px;
+  font-size: 20px;
+  border-left: 5px solid #a899d0;
+}
+nav {
+  top: 24px;
+  right: 26px;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  gap: 7px;
+  font: bold 14px 'Noto Sans Variable';
+}
+nav img {
+  width: 22px;
+}
+.preview {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .signature {
+    left: 8px;
+    top: 10px;
+    font-size: 16px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .signature small {
+    font-size: 8px;
+  }
+  .signature img {
+    width: 26px;
+  }
+  nav {
+    right: 8px;
+    top: 10px;
+    gap: 4px;
+  }
+  nav button {
+    display: grid;
+    justify-items: center;
+    padding: 5px 8px;
+    gap: 2px;
+    font-size: 10px;
+    border-radius: 12px;
+  }
+  .location {
+    display: none;
+  }
+  .status {
+    padding: 5px;
+    gap: 4px;
+    font-size: 15px;
+    left: 8px;
+    bottom: 10px;
+  }
+  .status img {
+    width: 36px;
+  }
+  .status small {
+    font-size: 8px;
+  }
+  .camera {
+    right: 8px;
+    left: auto;
+    bottom: 10px;
+    transform: none;
+  }
+}
+@media (max-width: 365px) {
+  .signature img,
+  .status img {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .location {
+    display: none;
+  }
+  .signature {
+    top: 6px;
+    left: 6px;
+  }
+  nav {
+    top: 6px;
+    right: 6px;
+  }
+  .status {
+    bottom: 6px;
+    left: 6px;
+  }
+  .camera {
+    bottom: 6px;
+  }
+}
