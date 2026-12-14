@@ -1,0 +1,12 @@
+.anchor{position:absolute;z-index:5;transform:scale(var(--inverse));pointer-events:none;font:bold 12px 'Noto Sans Variable'}
+.anchor button{pointer-events:auto}
+.toggle,.orbit span{position:absolute;left:50%;transform:translateX(-50%);border-radius:30px;background:#102128f2;color:#f2faf6;white-space:nowrap}
+.toggle{padding:6px 15px;top:25px;background:var(--blue);border:1px solid #b0d2d7}
+.orbit{position:absolute;bottom:calc(112px * var(--zoom,1));display:flex;gap:28px;transform:translateX(-50%);background:url('../../assets/game/CommandOrbit.svg') center 23px/85% 46px no-repeat;height:88px;align-items:flex-start}
+.orbit button{position:relative;width:46px;height:46px;border-radius:50%;background:#ecf4ef;border:1px solid #bacccd;box-shadow:0 4px 14px #10212844}
+.orbit button:first-child,.orbit button:last-child{margin-top:42px}
+.orbit button.blue,.orbit button:hover span{background:var(--blue)}
+.orbit button:hover{box-shadow:0 0 0 3px white}
+.orbit img{width:24px;vertical-align:middle}
+.orbit span{top:48px;min-width:70px;padding:3px 7px}
+@media(max-height:520px){.orbit{bottom:72px;scale:.83;transform-origin:left bottom}}

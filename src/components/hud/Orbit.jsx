@@ -1,0 +1,21 @@
+import {point} from '../../utils/hexCoordinates';
+import './Orbit.css';
+const icons=import.meta.glob('../../assets/game/Controls*.svg',{eager:true,query:'?url',import:'default'});
+
+export default function Orbit({mode,tile,selected,setMode,select}){
+ const open=mode==='orbit';
+ const other=selected==='Breacher'?'Protectors':'Breacher';
+ const actions=[
+ ['Move','WhiteWalk',()=>setMode('move')],
+ ['Switch','DarkSwitch',()=>select(other)]
+ ];
+ return <div className="anchor" style={point(tile)}>
+ {open&&<div className="orbit">{actions.map(([label,icon,action])=>
+ <button key={label} onClick={action} className={icon.startsWith('White')?'blue':''}>
+ <img alt="" src={icons['../../assets/game/Controls'+icon+'.svg']}/><span>{label}</span>
+ </button>)}</div>}
+ <button className="toggle" onClick={()=>mode==='move'?setMode('idle'):select(selected)}>
+ {open?'Hide actions':mode==='move'?'Cancel move':'Unit actions'}
+ </button>
+ </div>
+}

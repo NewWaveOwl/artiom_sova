@@ -20,7 +20,7 @@ export default function useCamera(){
    return ()=>window.removeEventListener('keydown',key);
  },[]);
  const {left,top,scale}=view;
- return {center,zoom,scale,style:{transform:'scale('+scale+') translate('+(-left)+'px,'+(-top)+'px)', '--inverse':1/scale},events:{
+ return {center,zoom,scale,style:{transform:'scale('+scale+') translate('+(-left)+'px,'+(-top)+'px)', '--inverse':1/scale,'--zoom':scale},events:{
  onWheel:e=>zoom(e.deltaY>0?.91:1.1),
  onPointerDown(e){
    drag.current=null;

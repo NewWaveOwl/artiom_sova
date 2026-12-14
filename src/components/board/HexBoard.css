@@ -12,3 +12,7 @@
 .camera button{min-width:40px;height:40px}
 .camera button:first-child,.camera button:last-child{font-size:20px}
 .glass button:hover,button.glass:hover{color:var(--blue)}
+.unit:not(.active){width:80px;height:80px;margin:-71px 0 0 -40px;background:url('../../assets/game/WingmateBase.svg') center bottom/48px 12px no-repeat}
+.status{position:absolute;bottom:20px;left:22px;padding:8px 22px;font:21px var(--heading)}
+.status small{display:block;color:#466370;font:bold 10px 'Noto Sans Variable'}
+@media(max-width:680px){.status{left:8px;bottom:10px;font-size:16px;padding:6px 10px}.camera{bottom:10px;left:auto;right:8px;transform:none}}
