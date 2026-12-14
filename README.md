@@ -1,12 +1,20 @@
 # Artiom Sova — playable portfolio
 
-An Astro static site with React for the interactive New Dawn board. The current page is intentionally blank while the four Figma concepts are under review.
+An Astro static site with React for the interactive New Dawn board. Unit Orbit on Glacier Relay is the playable site. The earlier Figma studies are recorded below.
 
 ## Run locally
 
 Use Node.js 24.19 or later and npm. Run `npm ci` and `npm run dev`, then open the printed local URL at `/artiom_sova/`. Run `npm run build` to generate `dist/`. Use `npm run preview` to serve that build at the same base path. The site and base in `astro.config.mjs` match this repository’s GitHub Pages address.
 
 ## Portfolio controls
+
+Select Breacher or Protectors, choose Move, then click an outlined hex. Each step or successful ability advances one turn. Switching is free. Shield an adjacent ally, or walk northeast and use Displace next to Sunlight. Reactions preview damage and never end a visit. Open vault appears on a flag. A frozen pass connects Design Summit to the landing area.
+
+Drag to pan, use the wheel or + and − to zoom, and choose Center to return to the robot. Keyboard controls include Tab, Enter, arrow keys, +, − and Escape. Vaults opens all nine brochures directly. Atlas focuses the camera without moving either unit. Choose the portrait for the biography.
+
+Run `node --test src/actions/game.test.js` to check routes, targeting and turn resolution. The terrain layer and controls are local Figma exports. The units and terrain sprites come from New Dawn.
+
+## Figma design history
 
 The current Figma review compares four interfaces on Glacier Relay and Ember Coast. Each flow opens with Protectors standing on the New Dawn vault, so the same movement, ability, unit-switch and brochure actions can be compared. The portfolio name on the map, loading screen and atlas is Artiom Sova.
 
@@ -57,7 +65,7 @@ The design tile links to [RND Transit](https://www.figma.com/design/EBOrT92jIVwF
 
 ## Source layout
 
-The starter includes the directories below. Filenames listed in parentheses are proposed for the selected design.
+The original directory plan follows. Parenthesized filenames were suggestions during prototyping.
 
 ```text
 astro.config.mjs                Static output, Pages base, React integration
@@ -88,9 +96,8 @@ src/
     art/                        Original artwork selected for the gallery
 ```
 
-Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. Once a direction is selected, the planned React board will handle keyboard and pointer movement. The project index will provide a direct route to the same content. GSAP will handle the drawer and unit motion, and Anime.js will handle the portrait sequence. Reduced-motion mode will show the same destination states immediately.
+Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. The React board supports keyboard and pointer movement. GSAP animates drawers and unit steps. Anime.js animates the portrait. Reduced motion skips these transitions.
 
 ## Assignment handoff
 
 The December 11, 2026 submission requires a text file on LEA containing the published portfolio URL. The final content needs professional background and skills, clear links to at least three public project repositories with descriptive READMEs, and relevant work or community material. The Figma concepts use the profile, project drawers and JAC Hacks design work for those sections. Deployment and the LEA submission belong to the finished-site stage.
-
