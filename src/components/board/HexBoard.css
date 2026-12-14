@@ -16,3 +16,10 @@
 .status{position:absolute;bottom:20px;left:22px;padding:8px 22px;font:21px var(--heading)}
 .status small{display:block;color:#466370;font:bold 10px 'Noto Sans Variable'}
 @media(max-width:680px){.status{left:8px;bottom:10px;font-size:16px;padding:6px 10px}.camera{bottom:10px;left:auto;right:8px;transform:none}}
+.enemy{position:absolute;width:80px;margin:-72px 0 0 -40px;image-rendering:pixelated;background:url('../../assets/game/EnemyBase2.svg') center bottom/50px 18px no-repeat;transition:left .35s,top .35s;pointer-events:none}
+.hex{z-index:4}
+.shield{position:absolute;pointer-events:none;width:80px;height:98px;margin:-88px 0 0 -40px;border-radius:50%;border:2px solid cyan;box-shadow:inset 0 0 24px cyan;z-index:4}
+.beam{position:absolute;height:5px;pointer-events:none;background:#fff;box-shadow:0 0 10px 5px #ff5522;transform-origin:left;z-index:6;margin-top:-36px;animation:fire .56s .25s both;opacity:0}
+@keyframes fire{0%,100%{opacity:0}25%,70%{opacity:1}}
+output:not(:empty){position:absolute;bottom:95px;left:50%;transform:translateX(-50%);padding:8px 15px;background:#112a36ed;color:white;border-radius:18px;text-align:center;font-size:13px;max-width:90%;width:max-content;pointer-events:none;animation:report 4s forwards}
+@keyframes report{80%{opacity:1}100%{opacity:0}}

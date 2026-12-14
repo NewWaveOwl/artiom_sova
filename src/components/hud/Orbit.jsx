@@ -2,11 +2,12 @@ import {point} from '../../utils/hexCoordinates';
 import './Orbit.css';
 const icons=import.meta.glob('../../assets/game/Controls*.svg',{eager:true,query:'?url',import:'default'});
 
-export default function Orbit({mode,tile,selected,setMode,select}){
+export default function Orbit({mode,tile,selected,setMode,select,ability}){
  const open=mode==='orbit';
  const other=selected==='Breacher'?'Protectors':'Breacher';
  const actions=[
  ['Move','WhiteWalk',()=>setMode('move')],
+ selected==='Breacher'?['Displace','WhiteDisplace',ability]:['Shield','DarkShield',ability],
  ['Switch','DarkSwitch',()=>select(other)]
  ];
  return <div className="anchor" style={point(tile)}>
