@@ -12,9 +12,7 @@ export default function Hud({ selected, setPanel, location, vault }) {
     <>
       <button className="glass signature" onClick={profile}>
         <img src={owl} alt="" />
-        <span>
-          Artiom Sova<small>Interactive portfolio</small>
-        </span>
+        <span>Artiom Sova</span>
       </button>
       <nav>
         {['Vaults', 'Guide', 'Atlas'].map((label) => (

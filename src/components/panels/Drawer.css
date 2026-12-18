@@ -153,13 +153,6 @@ dialog:has(.profile) {
   float: left;
   width: 38%;
   margin: 10px 10% 40px 0;
-  border: 1px solid #89d2dc;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 12px #162a30,
-    0 0 0 13px #6564db,
-    0 0 0 21px #162a30,
-    0 0 0 22px #aa4717;
   image-rendering: pixelated;
 }
 .profile h1 {

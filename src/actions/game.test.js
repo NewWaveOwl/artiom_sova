@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { neighbors } from '../utils/hexCoordinates.js';
+import { hex, neighbors, point, terrain } from '../utils/hexCoordinates.js';
 import { startGame } from './startGame.js';
 import { advanceTurn } from './advanceTurn.js';
 import { resolveAbility } from './resolveAbility.js';
@@ -13,6 +13,23 @@ const vaults = await Promise.all(
     .map(async (name) => (await import(new URL(name, records))).default),
 );
 const game = startGame(vaults);
+
+test('all six steps line up with the flat-top map at every column parity', () => {
+  const dx = hex.width * 0.75 * terrain.scale;
+  const dy = hex.height * terrain.scale;
+  for (const id of ['0,0', '-1,1', '-7,3', '-6,4', '-5,7', '-3,7']) {
+    const start = point(id);
+    const adjacent = neighbors(id);
+    assert.ok(adjacent.length);
+    for (const next of adjacent) {
+      const end = point(next);
+      const x = Math.abs(end.left - start.left);
+      const y = Math.abs(end.top - start.top);
+      assert.ok(x === 0 ? y === dy : Math.abs(x - dx) < 1e-6 && y === dy / 2);
+      assert.ok(neighbors(next).includes(id));
+    }
+  }
+});
 
 test('all nine beacons can be reached on foot from Landing with stationary sentries', () => {
   const seen = new Set([game.units.Breacher]);

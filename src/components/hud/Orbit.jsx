@@ -1,10 +1,10 @@
 import { point } from '../../utils/hexCoordinates';
 import './Orbit.css';
-const icons = import.meta.glob('../../assets/game/Controls*.svg', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+import walk from '../../assets/game/ControlsWhiteWalk.svg?url';
+import displace from '../../assets/game/arrow-big-right-dash.svg?url';
+import shield from '../../assets/game/shield-plus.svg?url';
+import swap from '../../assets/game/ControlsDarkSwitch.svg?url';
+import folder from '../../assets/game/ControlsWhiteVault.svg?url';
 
 export default function Orbit({
   mode,
@@ -20,27 +20,20 @@ export default function Orbit({
   const open = mode === 'orbit';
   const other = selected === 'Breacher' ? 'Protectors' : 'Breacher';
   const actions = [
-    ['Move', 'WhiteWalk', () => setMode('move')],
+    ['Move', walk, () => setMode('move')],
     selected === 'Breacher'
-      ? ['Displace', 'WhiteDisplace', ability]
-      : ['Shield', 'DarkShield', ability],
-    ['Switch', 'DarkSwitch', () => select(other)],
+      ? ['Displace', displace, ability]
+      : ['Shield', shield, ability],
+    ['Switch', swap, () => select(other)],
   ];
-  if (vault) actions.push(['Open vault', 'WhiteVault', () => setPanel(vault)]);
+  if (vault) actions.push(['Open vault', folder, () => setPanel(vault)]);
   return (
     <div className="anchor" style={point(tile)}>
       {open && (
         <div className="orbit">
           {actions.map(([label, icon, action]) => (
-            <button
-              key={label}
-              onClick={action}
-              className={icon.startsWith('White') ? 'blue' : ''}
-            >
-              <img
-                alt=""
-                src={icons['../../assets/game/Controls' + icon + '.svg']}
-              />
+            <button key={label} onClick={action} data-action={label}>
+              <img alt="" src={icon} />
               <span>{label}</span>
             </button>
           ))}

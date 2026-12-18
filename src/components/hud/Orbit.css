@@ -30,8 +30,6 @@
   display: flex;
   gap: 28px;
   transform: translateX(-50%);
-  background: url('../../assets/game/CommandOrbit.svg') center 23px/85% 46px
-    no-repeat;
   height: 88px;
   align-items: flex-start;
 }
@@ -40,23 +38,35 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #ecf4ef;
-  border: 1px solid #bacccd;
-  box-shadow: 0 4px 14px #10212844;
+  background: #173341;
+  box-shadow: 0 3px 9px #10212866;
 }
 .orbit button:first-child,
 .orbit button:last-child {
   margin-top: 42px;
 }
-.orbit button.blue,
-.orbit button:hover span {
+.orbit button[data-action='Move'] {
   background: var(--blue);
 }
+.orbit button[data-action='Displace'] {
+  background: #7038ad;
+}
+.orbit button[data-action='Shield'] {
+  background: #006962;
+}
+.orbit button[data-action='Open vault'] {
+  background: #925302;
+}
+.orbit button:is(:hover, :focus-visible) span {
+  background: #102128;
+  color: #ffe28d;
+}
 .orbit button:hover {
-  box-shadow: 0 0 0 3px white;
+  box-shadow: 0 0 0 3px #ffcc63;
 }
 .orbit img {
   width: 24px;
+  filter: brightness(0) invert(1);
   vertical-align: middle;
 }
 .orbit span {

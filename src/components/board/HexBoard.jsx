@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import pass from '../../assets/game/tile_frozendesert.png?url';
-import terrain from '../../assets/game/ArtworkMap2.png?url';
+import Terrain from './Terrain';
 import { startGame } from '../../actions/startGame';
 import { advanceTurn } from '../../actions/advanceTurn';
 import { resolveAbility } from '../../actions/resolveAbility';
@@ -71,13 +70,7 @@ export default function HexBoard() {
         {...camera.events}
       >
         <div className="world" style={camera.style}>
-          <img className="terrain" src={terrain} alt="Glacier Relay" />
-          <img
-            src={pass}
-            className="pass"
-            alt="Summit pass"
-            style={point('-2,-4')}
-          />
+          <Terrain />
           {vaults.map((v) => (
             <Beacon
               key={v.id}

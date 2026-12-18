@@ -1,17 +1,12 @@
 .atlas {
   position: absolute;
   inset: 0;
-  background: #bcd5d4;
   display: grid;
   place-items: center;
 }
 .map {
   position: relative;
   width: min(100vw, 155dvh);
-}
-.map img {
-  display: block;
-  width: 100%;
 }
 .map button {
   position: absolute;

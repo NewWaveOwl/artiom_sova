@@ -1,15 +1,15 @@
 import { biomes, vaults } from '../../data/vaults';
-import { point } from '../../utils/hexCoordinates';
-import terrain from '../../assets/game/ArtworkMap2.png?url';
+import { offset, terrain } from '../../utils/hexCoordinates';
+import Terrain from '../board/Terrain';
 import './Atlas.css';
 
 export default function Atlas({ close, focus }) {
   // Express world coordinates as percentages of the uncropped Figma map.
   function position(id) {
-    const { left, top } = point(id);
+    const { x, y } = offset(id);
     return {
-      left: (1010.4 + left) / 20.64 + '%',
-      top: (714 + top) / 13.32 + '%',
+      left: ((terrain.x + x) / terrain.width) * 100 + '%',
+      top: ((terrain.y + y) / terrain.height) * 100 + '%',
     };
   }
   return (
@@ -21,7 +21,7 @@ export default function Atlas({ close, focus }) {
       }}
     >
       <div className="map">
-        <img src={terrain} alt="Glacier Relay terrain" />
+        <Terrain />
         {vaults.map((v) => (
           <button
             key={v.id}

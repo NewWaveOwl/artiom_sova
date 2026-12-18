@@ -1,8 +1,14 @@
-// Doubled rows keep the half-row offset of each odd column integral.
-// The Figma terrain layer places Landing at (1010.4, 714).
-export const point = (id) => {
+// New Dawn's flat-top grid, measured in source pixels on Glacier Relay.
+// Odd columns sit half a row lower, so h counts half-rows.
+export const terrain = { width: 1720, height: 1110, x: 842, y: 595, scale: 1.2 };
+export const hex = { width: 104, height: 90 };
+export function offset(id) {
   const [q, h] = id.split(',').map(Number);
-  return { left: q * 93.6, top: h * 54 };
+  return { x: q * hex.width * 0.75, y: h * hex.height * 0.5 };
+}
+export const point = (id) => {
+  const { x, y } = offset(id);
+  return { left: x * terrain.scale, top: y * terrain.scale };
 };
 const steps = [
   [0, -2],

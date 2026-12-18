@@ -16,12 +16,11 @@ nav {
 .signature {
   top: 20px;
   left: 22px;
-  padding: 10px 22px 8px 10px;
+  padding: 7px 18px 7px 10px;
 }
 .signature img {
   width: 36px;
 }
-.signature small,
 .location small,
 .status small {
   font: 700 11px 'Noto Sans Variable';
@@ -83,9 +82,6 @@ nav img {
     font-size: 16px;
     padding: 8px;
     gap: 4px;
-  }
-  .signature small {
-    font-size: 8px;
   }
   .signature img {
     width: 26px;

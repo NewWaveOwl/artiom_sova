@@ -3,7 +3,6 @@
   inset: 0;
   overflow: clip;
   touch-action: none;
-  background: #bfd6d4;
 }
 .world {
   position: absolute;
@@ -11,15 +10,6 @@
   top: 50%;
   transform-origin: 0 0;
   transition: transform 0.3s ease;
-}
-.terrain {
-  position: absolute;
-  left: -1010.4px;
-  top: -714px;
-  width: 2064px;
-  height: 1332px;
-  pointer-events: none;
-  opacity: 0.94;
 }
 .unit {
   position: absolute;
@@ -49,19 +39,19 @@
 }
 .hex {
   position: absolute;
-  width: 72px;
-  height: 52px;
-  margin: -26px 0 0 -36px;
+  width: 116px;
+  height: 100px;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
   background:
     url('../../assets/game/ReachableTileCenter2.svg') center / 6px no-repeat,
-    url('../../assets/game/ReachableHex2.svg') center/contain no-repeat;
-  z-index: 2;
-  filter: drop-shadow(0 0 4px white);
+    url('../../assets/game/ReachableHex2.svg') center/100% 100% no-repeat,
+    #0096ff48;
+  z-index: 4;
 }
 .hex:hover,
 .hex:focus-visible {
-  background-color: #a7adf8bb;
-  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+  background-color: #ffd26599;
 }
 .glass {
   background: #f2f6f1f5;
@@ -135,9 +125,6 @@ button.glass:hover {
     left 0.35s,
     top 0.35s;
   pointer-events: none;
-}
-.hex {
-  z-index: 4;
 }
 .shield {
   position: absolute;
@@ -218,13 +205,6 @@ output:not(:empty) {
   padding: 4px 10px;
   border-radius: 3px;
   border-left: 4px solid;
-}
-.pass {
-  position: absolute;
-  width: 124px;
-  margin: -54px 0 0 -62px;
-  image-rendering: pixelated;
-  pointer-events: none;
 }
 .anchor {
   transition:
