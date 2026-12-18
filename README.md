@@ -1,12 +1,32 @@
 # Artiom Sova — playable portfolio
 
-An Astro static site with React for the interactive New Dawn board. The current page is intentionally blank while the four Figma concepts are under review.
+An Astro static site with React for the interactive New Dawn board. Unit Orbit on Glacier Relay is the playable site. The earlier Figma studies are recorded below.
 
 ## Run locally
 
 Use Node.js 24.19 or later and npm. Run `npm ci` and `npm run dev`, then open the printed local URL at `/artiom_sova/`. Run `npm run build` to generate `dist/`. Use `npm run preview` to serve that build at the same base path. The site and base in `astro.config.mjs` match this repository’s GitHub Pages address.
 
 ## Portfolio controls
+
+Press **Space** or tap the entry button. On your first visit, tap the robot in the fog to reveal the map. Select the owl in the top left to open the biography. Click the robot to toggle its actions or double-click to switch robots. Choose **Move** and select a reachable hex. With the keyboard, use the arrow keys to move focus, Enter to confirm and Escape to return to your robot. Drag to pan, scroll to zoom and use **Recenter** to return to your robot. **Atlas** shows explored terrain and lets you reopen visited vaults.
+
+Choose **Open vault** at a flag or use **Vaults** to browse all ten entries. To play **TONKK**, choose **Play** and use WASD or the on-screen arrows to move or fire. Press F to switch modes, P to pause and Escape to return to the game menu.
+
+Quick Fade is the default death animation. Tap or press **Space** to respawn. Compare animations at `/artiom_sova/motion/#death` and the five icon backgrounds at `/artiom_sova/motion/#icons`. Camera controls use 23 px icons with 46 px tap targets.
+
+## Living battlefield
+
+While you explore, Blue and Red ignore your squad. Each turn takes 30 seconds and four turns make a full day. The light on water and the direction of shadows show time passing. Opening a panel or hiding the tab pauses the simulation.
+
+- Select the trophy to see the battle report, join an army or check achievements. Attacking or displacing an enemy joins the opposing team.
+- In combat, move each robot once before attacking or using its ability. Join an army before using Shield to halve the damage adjacent allies take that turn. **End turn** resolves the rest of the round for both armies. **Resign** restores free movement immediately. Spent actions refresh next turn.
+- Only the two visitor robots heal within one hex of a green tower. They recover 10% every two seconds while exploring or 25% per combat turn.
+- Each army starts with four units and can field up to 15. Each HQ produces 5 alloy per turn. A quarry adds 4 alloy, a refinery adds 7 alloy and a fuel extractor adds 5 fuel. Only armies can claim resources and train troops.
+- Destroy the rival HQ or defeat all its troops to take control of the map. After six seconds the winning side returns to its starting squad, its rival deploys on the opposite flank and you resume exploring as a neutral visitor. Achievements stay in this browser under `new-dawn.achievements.v1` in local storage.
+
+Run `node --test src/actions/game.test.js src/actions/tonkk.test.js` to check routes, combat, production, healing, respawn timing and TONKK collisions. The [battlefield overview in Figma](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=206-38297) shows the opening formation. The sprites and combat stats come from [New Dawn](https://github.com/NewWaveOwl/New_Dawn_godot). Movement priorities and the economy are specific to the portfolio. The Lucide icon license is in `src/assets/game/Lucide-LICENSE.txt`.
+
+## Figma design history
 
 The current Figma review compares four interfaces on Glacier Relay and Ember Coast. Each flow opens with Protectors standing on the New Dawn vault, so the same movement, ability, unit-switch and brochure actions can be compared. The portfolio name on the map, loading screen and atlas is Artiom Sova.
 
@@ -19,7 +39,7 @@ The current Figma review compares four interfaces on Glacier Relay and Ember Coa
 
 ## Ground terrain studies
 
-The selected concept now opens with an animated owl and spawns the player into a full-screen New Dawn world. The four color studies share nine vaults in the Game Foundry, Software Docks, Design Summit and Personal Grove.
+The original terrain studies open with an animated owl. The four color studies share nine vaults in the Game Foundry, Software Docks, Design Summit and Personal Grove.
 
 - [Ember Coast](https://www.figma.com/proto/WXOpEnnAJmpNLTRKAmWuk4/emailer?page-id=52%3A2552&node-id=72-26852&starting-point-node-id=72%3A26852&scaling=scale-down)
 - [Ion Basin](https://www.figma.com/proto/WXOpEnnAJmpNLTRKAmWuk4/emailer?page-id=52%3A2552&node-id=72-27032&starting-point-node-id=72%3A27032&scaling=scale-down)
@@ -41,7 +61,7 @@ The owl is a temporary vector mark. The terrain uses original New Dawn sprites. 
 
 Click a marked tile to move there. **Open tile** brings its project drawer in from the right. **Keep moving** follows the concept’s seven-stop route. The third scripted turn previews a Hawk recon ability. The portrait expands into the biography. **Project index** offers direct access to every drawer. Each concept is a desktop interaction prototype with a finite set of turns.
 
-The portfolio shell uses MuseoModerno and Noto Sans from the existing [Design code porfolio online group](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=55-2648). The game art comes from New Dawn. The portrait uses the Breacher unit as an avatar.
+The portfolio shell uses MuseoModerno and Noto Sans from the existing [Design code porfolio online group](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=55-2648). The game art comes from New Dawn. The Owl loading design supplies the pale background, dark teal type and cobalt accents. TONKK keeps the original black console playfield.
 
 ## Project colors
 
@@ -57,7 +77,7 @@ The design tile links to [RND Transit](https://www.figma.com/design/EBOrT92jIVwF
 
 ## Source layout
 
-The starter includes the directories below. Filenames listed in parentheses are proposed for the selected design.
+The original directory plan follows. Parenthesized filenames were suggestions during prototyping.
 
 ```text
 astro.config.mjs                Static output, Pages base, React integration
@@ -67,7 +87,7 @@ src/
   pages/
     index.astro                 Static HTML entry and document metadata
   config/
-    animation.js                Anime.js and GSAP imports
+    animation.js                GSAP import
                                 (boardConfig.js, motionPreferences.js)
   actions/                      (moveUnit.js, advanceTurn.js, resolveAbility.js)
   components/
@@ -88,9 +108,8 @@ src/
     art/                        Original artwork selected for the gallery
 ```
 
-Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. Once a direction is selected, the planned React board will handle keyboard and pointer movement. The project index will provide a direct route to the same content. GSAP will handle the drawer and unit motion, and Anime.js will handle the portrait sequence. Reduced-motion mode will show the same destination states immediately.
+Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. The React board supports keyboard and pointer movement. GSAP animates drawers, unit steps and the owl profile. Reduced motion skips these transitions.
 
 ## Assignment handoff
 
 The December 11, 2026 submission requires a text file on LEA containing the published portfolio URL. The final content needs professional background and skills, clear links to at least three public project repositories with descriptive READMEs, and relevant work or community material. The Figma concepts use the profile, project drawers and JAC Hacks design work for those sections. Deployment and the LEA submission belong to the finished-site stage.
-

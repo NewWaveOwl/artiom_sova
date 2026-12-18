@@ -1,0 +1,55 @@
+import { useRef, useLayoutEffect } from 'react';
+import Control from '../hud/Control';
+import { animatePortrait } from '../../motion/animatePortrait';
+import './Profile.css';
+
+export default function Profile({ close }) {
+  const dialog = useRef(null),
+    motion = useRef(null);
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    panel.showModal();
+    motion.current = animatePortrait(panel);
+    return () => {
+      motion.current?.revert();
+      panel.close();
+    };
+  }, []);
+  function dismiss() {
+    const tl = motion.current;
+    if (!tl?.time()) return close();
+    tl.eventCallback('onReverseComplete', close).timeScale(2.2).reverse();
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="profile"
+      aria-labelledby="profile-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+      onClick={(e) => {
+        if (e.target === dialog.current) dismiss();
+      }}
+    >
+      <header>
+        <Control icon="owl" label="Collapse profile" onClick={dismiss} />
+        <div className="profile-name">
+          <h1 id="profile-title">Artiom Sova</h1>
+          <Control icon="close" label="Close profile" onClick={dismiss} />
+        </div>
+      </header>
+      <section className="profile-copy">
+        <p>
+          I study computer science at John Abbott College. I build React and C#
+          applications, make strategy games and design visual identities.
+        </p>
+        <p>
+          I co-organized JAC Hacks 2026 for over 120 participants and designed
+          the event’s logos, posters and stickers.
+        </p>
+      </section>
+    </dialog>
+  );
+}

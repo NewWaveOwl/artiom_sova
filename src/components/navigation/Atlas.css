@@ -1,0 +1,144 @@
+.atlas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  z-index: 12;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  color: var(--ink);
+  --focus: var(--blue);
+  background: var(--paper);
+  padding: clamp(14px, 3vw, 36px);
+}
+.atlas header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atlas h1 {
+  margin: 0;
+  font: 500 clamp(25px, 3vw, 40px)/1 var(--heading);
+  letter-spacing: -0.04em;
+}
+.chart {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.atlas .map {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  isolation: isolate;
+}
+.map button {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 7px;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 700 clamp(11px, 2.1cqw, 14px) 'Noto Sans Variable';
+  width: clamp(22px, 4cqw, 36px);
+  aspect-ratio: 1;
+}
+
+.map .visitor {
+  z-index: 1;
+  outline: 3px solid var(--ink);
+}
+.map .atlas-vault {
+  z-index: 2;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  background: transparent;
+  display: grid;
+  place-content: center;
+}
+.map .atlas-vault .glyph {
+  scale: 0.84;
+}
+.map .atlas-vault:is(:hover, :focus-visible) .glyph::before {
+  background: #fff;
+}
+@container (width < 660px) {
+  .map .atlas-vault .glyph {
+    scale: 0.6;
+  }
+}
+.map button:is(:hover, :focus-visible) {
+  outline: 3px solid #ffd469;
+  z-index: 3;
+}
+.map .hq {
+  background: var(--faction);
+}
+.atlas footer {
+  min-width: 0;
+  padding-top: 12px;
+}
+.atlas h2 {
+  margin: 0;
+  font: 600 18px var(--heading);
+}
+
+.atlas h2 span {
+  color: var(--blue);
+  margin-left: 4px;
+}
+.atlas footer p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.visited-list {
+  width: 100%;
+  min-width: 0;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  max-height: 19dvh;
+  overflow: auto;
+  padding: 3px;
+}
+.visited-list button {
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 8px 13px 8px 6px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.visited-list button:hover {
+  background: white;
+}
+@media (max-height: 510px) {
+  .atlas {
+    padding: 8px 12px;
+    gap: 3px;
+  }
+  .atlas h2 {
+    font-size: 15px;
+  }
+  .atlas footer {
+    padding-top: 6px;
+  }
+  .visited-list {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #7298a8 transparent;
+    padding: 7px;
+  }
+  .visited-list button {
+    white-space: nowrap;
+    flex: none;
+  }
+}

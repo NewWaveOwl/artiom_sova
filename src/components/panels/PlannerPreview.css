@@ -1,0 +1,341 @@
+.planner-preview {
+  margin-top: 16px;
+}
+.planner-tools,
+.preview-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.planner-tools button {
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--surface);
+}
+.planner-tools button[aria-pressed='true'],
+.planner-tools button:hover {
+  color: white;
+  background: var(--blue);
+}
+.planner-tools input {
+  min-width: 40px;
+  flex: 1;
+  accent-color: var(--blue);
+  cursor: ew-resize;
+}
+.planner-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(310px, 52dvh, 520px);
+  background: #cbded9;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.planner-stage > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 18px;
+  overflow: hidden;
+
+  pointer-events: none;
+}
+.preview-note,
+.preview-note a {
+  font: 12px/1.4 'Noto Sans Variable';
+  color: var(--muted);
+  background: none;
+  padding: 0;
+  margin: 5px 0 0;
+}
+.preview-note span {
+  font-variant-numeric: tabular-nums;
+}
+.planner {
+  container-type: inline-size;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  --transit: #0076b3;
+  --paper: #f8f8f8;
+  --ink: #28454c;
+  color: #fff;
+  background: var(--paper);
+  font:
+    600 18px/1.35 'Noto Sans Variable',
+    sans-serif;
+}
+.planner-bar,
+.planner-mode {
+  background: var(--transit);
+}
+.planner-bar,
+.planner-bar b,
+.planner-bar div,
+.mode-options span,
+.round-trip {
+  display: flex;
+  align-items: center;
+}
+.planner-bar {
+  height: 72px;
+  gap: 22px;
+  padding: 0 20px;
+}
+.planner-bar b {
+  gap: 16px;
+  font-size: 26px;
+}
+.planner-bar b img {
+  width: 46px;
+}
+.planner-bar > img:last-child {
+  background: var(--paper);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  margin-left: auto;
+}
+.planner-bar div {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 10px;
+}
+.planner-bar span {
+  display: grid;
+  place-items: center;
+  background: #005f90;
+  width: 136px;
+  height: 46px;
+  border-radius: 30px;
+  font-size: 16px;
+}
+.planner-body {
+  display: flex;
+  flex: 1;
+}
+.planner-rail {
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+}
+.planner-rail img {
+  padding: 12px 14px;
+  width: 52px;
+  height: 48px;
+}
+.planner-rail img:first-child {
+  background: #dbeef7;
+  border-radius: 13px;
+}
+@container (width < 860px) {
+  .planner-bar div {
+    position: static;
+    margin-left: auto;
+    transform: none;
+  }
+  .planner-bar span {
+    width: 104px;
+  }
+  .planner-bar {
+    gap: 10px;
+  }
+  .planner-bar b {
+    font-size: 20px;
+  }
+}
+@container (width < 600px) {
+  .planner-bar b {
+    display: none;
+  }
+}
+@container (width < 540px) {
+  .planner-rail {
+    display: none;
+  }
+  .planner-bar {
+    height: 60px;
+    padding: 0 12px;
+  }
+  .planner-bar span {
+    width: 88px;
+  }
+}
+.planner-main {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.planner-map {
+  position: relative;
+  flex: 1;
+  background: url('../../assets/projects/map_sample.png') 52% 45% / cover;
+}
+.planner-map img {
+  position: absolute;
+  width: 42px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.planner-map img + img {
+  left: auto;
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  transform: none;
+  width: 48px;
+}
+.planner-controls {
+  display: grid;
+  grid-template-columns: 48.2% 51.8%;
+  max-height: min(310px, 75%);
+  overflow: hidden;
+}
+.planner-mode,
+.planner-time {
+  padding: 16px 24px;
+}
+.planner-mode {
+  min-height: 250px;
+}
+.planner-mode b {
+  display: block;
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+.planner-mode > div:first-of-type {
+  margin-top: 14px;
+}
+.mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  margin-top: 5px;
+}
+.mode-options span {
+  flex: 1 1 70px;
+  justify-content: center;
+  color: var(--ink);
+  height: 44px;
+  border-radius: 13px;
+  background: var(--paper);
+  font-size: 15px;
+}
+.mode-options img {
+  width: 18px;
+  margin-right: 3px;
+}
+.mode-options span:first-child {
+  background: #98ca45;
+}
+.mode-options span:nth-last-child(-n + 2) {
+  color: #a0adb1;
+}
+.mode-options span:nth-last-child(-n + 2) img {
+  opacity: 0.4;
+}
+.round-trip {
+  gap: 10px;
+  margin: 10px 0;
+}
+.round-trip:before {
+  content: '';
+  width: 48px;
+  height: 28px;
+  border: 2px solid #435969;
+  border-radius: 22px;
+  background: radial-gradient(circle at 15px center, #28454c 8px, #e6e0e9 9px);
+}
+.trip-options {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid;
+  border-radius: 22px;
+  font-size: 16px;
+}
+.planner-time {
+  color: var(--ink);
+  font-size: 20px;
+}
+.planner-time strong {
+  display: block;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 24px;
+}
+.planner-time div {
+  display: flex;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #afbec3;
+}
+.planner-time span {
+  flex: 1;
+  color: var(--transit);
+  border: 1px solid;
+  text-align: center;
+  border-radius: 24px;
+  padding: 9px 0;
+  font-size: 15px;
+}
+.planner-time span:nth-child(2) {
+  color: white;
+  background: var(--transit);
+}
+.planner-time b:last-child {
+  float: right;
+  margin-top: 12px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #0076b3 30%, #98ca45);
+  color: white;
+  font-size: 24px;
+  padding: 8px 20px;
+}
+@container (width < 820px) {
+  .planner-controls {
+    grid-template-columns: 100%;
+    max-height: min(490px, 75%);
+  }
+  .planner-mode {
+    min-height: 0;
+  }
+  .planner-time {
+    padding-block: 10px;
+  }
+  .planner-time strong {
+    padding-block: 6px;
+  }
+  .planner-time div {
+    padding-block: 7px;
+  }
+  .planner-time b:last-child {
+    margin-top: 6px;
+    padding-block: 3px;
+  }
+}
+@container (width < 460px) {
+  .planner-mode b {
+    font-size: 22px;
+  }
+  .planner-mode {
+    font-size: 16px;
+    padding-block: 12px;
+  }
+  .planner-time {
+    font-size: 18px;
+  }
+  .trip-options {
+    padding-block: 6px;
+  }
+}

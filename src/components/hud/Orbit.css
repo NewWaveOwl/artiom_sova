@@ -1,0 +1,38 @@
+.anchor {
+  position: absolute;
+  z-index: 12;
+  transform: scale(var(--inverse));
+  pointer-events: none;
+  transition:
+    left 0.32s,
+    top 0.32s;
+}
+
+.orbit {
+  position: absolute;
+  bottom: calc(90px * var(--zoom));
+  display: flex;
+  gap: clamp(4px, 2vw, 14px);
+  transform: translateX(-50%);
+  height: 78px;
+  align-items: flex-start;
+}
+.orbit button:first-child,
+.orbit button:last-child {
+  margin-top: 32px;
+}
+@media (max-height: 540px) {
+  .orbit {
+    bottom: 74px;
+  }
+}
+@media (max-height: 390px) {
+  .orbit {
+    bottom: 64px;
+    height: 65px;
+  }
+  .orbit button:first-child,
+  .orbit button:last-child {
+    margin-top: 19px;
+  }
+}

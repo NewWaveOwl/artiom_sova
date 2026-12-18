@@ -1,0 +1,187 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+}
+.world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  transition: transform 0.3s ease;
+}
+.unit {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  margin: -84px 0 0 -48px;
+  transition:
+    left 0.32s,
+    top 0.32s;
+  z-index: 3;
+}
+.unit img {
+  width: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.active {
+  background: url('../../assets/game/ActiveUnitRing.svg') center bottom / 70px
+    20px no-repeat;
+  animation: spawn 0.45s ease-out;
+}
+@keyframes spawn {
+  from {
+    translate: 0 -60px;
+    opacity: 0;
+  }
+}
+.tile-tint {
+  position: absolute;
+  pointer-events: none;
+}
+.tile-tint path {
+  stroke-linejoin: round;
+  stroke: #123f76;
+  stroke-width: 2.3;
+  fill: #249cff;
+  fill-opacity: 0.33;
+}
+.tile-tint .healing {
+  fill: #39d579;
+  stroke: #073d24;
+  fill-opacity: 0.43;
+  stroke-width: 2.8;
+}
+.hex {
+  position: absolute;
+  width: 124.8px;
+  height: 108px;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+  z-index: 4;
+}
+.hex:hover,
+.hex:focus-visible {
+  background: radial-gradient(#8bdeff55, #208cffa6);
+}
+.unit:not(.active) {
+  width: 80px;
+  height: 80px;
+  margin: -71px 0 0 -40px;
+  background: url('../../assets/game/WingmateBase.svg') center bottom/48px 12px
+    no-repeat;
+}
+.shield {
+  position: absolute;
+  pointer-events: none;
+  width: 80px;
+  height: 98px;
+  margin: -88px 0 0 -40px;
+  border-radius: 50%;
+  border: 2px solid #127eaa;
+  background: rgb(21 174 220 / 0.18);
+  z-index: 4;
+}
+output:not(:empty) {
+  position: absolute;
+  bottom: 95px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 15px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 18px;
+  text-align: center;
+  font-size: 13px;
+  max-width: 90%;
+  width: max-content;
+  pointer-events: none;
+  animation: report 3.5s both;
+}
+@keyframes report {
+  0% {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  6% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.beacon {
+  position: absolute;
+  pointer-events: none;
+}
+.beacon img {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.beacon img + img {
+  top: -20px;
+  image-rendering: pixelated;
+}
+.beacon b {
+  position: absolute;
+  top: 10px;
+  transform: translateX(-50%);
+  color: white;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+@media (max-height: 520px) {
+  .viewport output:not(:empty) {
+    bottom: 64px;
+    max-width: 45%;
+    font-size: 11px;
+  }
+}
+
+.power-on span {
+  display: block;
+  color: var(--ink);
+  white-space: nowrap;
+  font-weight: 650;
+  transform: scale(var(--inverse));
+  margin-top: 10px;
+}
+.hex:focus-visible {
+  background: #56b8ff99;
+  outline: 0;
+}
+.hex:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border: 4px solid #ffdd68;
+  border-radius: 50%;
+}
+.world .beacon b {
+  translate: 0 var(--avoid, 0px);
+}
+.tile-tint path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.19s,
+    scale 0.19s;
+}
+.tile-tint path.faded {
+  opacity: 0;
+  scale: 0.96;
+}
+@starting-style {
+  .tile-tint path {
+    opacity: 0;
+    scale: 0.96;
+  }
+}

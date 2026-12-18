@@ -1,0 +1,118 @@
+.viewport:not(.won) {
+  background: var(--paper);
+}
+.fog {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+}
+.fog .cloud {
+  animation: fog-bank 26s ease-in-out infinite alternate;
+}
+.fog .mist {
+  animation: fog-bank 38s ease-in-out infinite alternate-reverse;
+}
+@keyframes fog-bank {
+  from {
+    transform: translate(-2%, 0);
+  }
+  to {
+    transform: translate(3%, -3%);
+  }
+}
+.world .beacon,
+.world .site,
+.world .heal-tower {
+  z-index: 2;
+}
+.world .veiled {
+  pointer-events: none;
+}
+.veiled > :not(img),
+.world .veiled.beacon img:first-child,
+.world .veiled.hq::before {
+  display: none;
+}
+.viewport .world .veiled img {
+  mask-image: linear-gradient(black 15%, #000c 35%, transparent 64%);
+  opacity: 0.87;
+}
+.world .veiled.beacon img + img {
+  top: -16px;
+}
+.world .waypoint {
+  z-index: 3;
+}
+.world .troop:not(.hq) {
+  z-index: 3;
+}
+
+.world .site img,
+.world .heal-tower img {
+  width: 114px;
+  height: 114px;
+  left: -57px;
+  top: -70px;
+}
+.world .site small,
+.world .heal-tower b {
+  top: 27px;
+}
+.world .troop.hq {
+  width: 116px;
+  height: 116px;
+  margin: -72px 0 0 -58px;
+}
+.world .troop.hq b {
+  top: 85%;
+}
+.world .troop.hq::before {
+  bottom: 2px;
+}
+.world .troop.hq meter {
+  top: -6px;
+}
+.world .site.occupied:not(.veiled) img {
+  opacity: 0.46;
+}
+.world .site.occupied small {
+  display: none;
+}
+.power-on {
+  position: absolute;
+  left: -68px;
+  top: -82px;
+  width: 136px;
+  height: 136px;
+  z-index: 3;
+  transition: scale 0.22s;
+}
+.power-on img {
+  width: 100%;
+  image-rendering: pixelated;
+  animation: power-pulse 1.7s ease-in-out infinite alternate;
+}
+
+.power-on:hover,
+.power-on:focus-visible {
+  scale: 1.14;
+}
+@keyframes power-pulse {
+  to {
+    translate: 0 -6px;
+  }
+}
+.viewport:not(.starting) .world .terrain {
+  animation: reveal-terrain 0.66s ease-out;
+}
+@keyframes reveal-terrain {
+  from {
+    opacity: 0;
+    clip-path: circle(0% at center);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(64% at center);
+  }
+}

@@ -1,0 +1,148 @@
+dialog {
+  margin: 0 0 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+  --focus: var(--blue);
+  border: 0;
+  padding: 0;
+
+  width: min(100%, 520px);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+
+dialog .map-control.close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  z-index: 5;
+}
+dialog section {
+  padding: 28px;
+  line-height: 1.55;
+}
+dialog h1 {
+  margin: 0 0 8px;
+  font: clamp(25px, 6vw, 38px)/1.2 var(--heading);
+  overflow-wrap: anywhere;
+}
+
+dialog p {
+  margin-bottom: 32px;
+}
+dialog a,
+.link {
+  display: block;
+  text-decoration: none;
+  background: var(--blue);
+  color: white;
+  font-weight: 700;
+  border-radius: 6px;
+  margin: 8px 0;
+  padding: 12px 16px;
+}
+dialog a:hover,
+.link:hover {
+  text-decoration: underline;
+}
+dialog::backdrop {
+  background: rgb(18 44 53 / 0.26);
+}
+dialog .index {
+  padding: 22px 20px 28px;
+}
+dialog .index h1 {
+  font-weight: 550;
+  margin-bottom: 18px;
+}
+.index h2 {
+  margin: 16px 0 4px;
+}
+.index .link {
+  margin: 3px 0;
+  padding: 2px 10px 2px 5px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  width: 100%;
+  text-align: left;
+}
+.index .link span:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+dialog .war-report {
+  padding: 25px 22px 28px;
+}
+dialog .war-report p {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+dialog .war-report h2 {
+  font-size: 18px;
+  margin: 16px 0 4px;
+}
+dialog .war-report section {
+  background: var(--surface);
+  margin-top: 10px;
+  padding: 10px 16px;
+}
+dialog .war-report section h2 {
+  color: var(--faction);
+  margin: 0;
+}
+dialog .war-report section button {
+  margin: 4px 0 2px;
+}
+@media (max-width: 420px) {
+  .index .link span:last-child {
+    max-width: 36%;
+  }
+  .index .link {
+    font-size: 14px;
+  }
+  .index .link span:last-child {
+    font-size: 11px;
+  }
+}
+
+dialog .close-slot {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 10;
+}
+dialog .close-slot .close {
+  right: 10px;
+  top: 8px;
+}
+dialog :is(.project, .war-report, .index) h1 {
+  padding-right: 40px;
+}
+
+dialog .war-report section button,
+.project .sources .all-vaults {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 0;
+  background: transparent;
+  color: var(--ink);
+}
+dialog .war-report section.Blue button {
+  --icon-fill: #b4ddff;
+}
+dialog .war-report section.Red button {
+  --icon-fill: #ffbeb4;
+}

@@ -1,0 +1,17 @@
+.terrain {
+  display: block;
+  pointer-events: none;
+}
+.world .terrain {
+  position: absolute;
+}
+.map .terrain {
+  width: 100%;
+  height: auto;
+}
+.terrain image:not(:first-child) {
+  image-rendering: pixelated;
+}
+.terrain .swamp {
+  filter: saturate(0.45) brightness(1.12);
+}

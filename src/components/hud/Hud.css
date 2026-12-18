@@ -1,0 +1,111 @@
+.viewport > .identity,
+.map-tools,
+.map-camera,
+.combat,
+.map-actions {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.viewport > .identity {
+  left: var(--edge);
+  top: var(--edge);
+}
+.map-tools {
+  top: var(--edge);
+  right: var(--edge);
+}
+.map-camera {
+  bottom: var(--edge);
+  right: var(--edge);
+  flex-direction: column;
+}
+.map-camera button:last-child {
+  margin-top: 6px;
+}
+.combat {
+  left: var(--edge);
+  bottom: var(--edge);
+}
+.combat.Blue {
+  --team-color: #6ebbff;
+}
+.combat.Red {
+  --team-color: #ff7a66;
+}
+.combat .glyph::before {
+  background: var(--team-color);
+}
+.map-actions {
+  left: 50%;
+  bottom: var(--edge);
+  transform: translateX(-50%);
+}
+.map-actions:empty {
+  display: none;
+}
+@media (max-height: 410px) {
+  .map-camera {
+    gap: 2px;
+  }
+  .map-camera button:last-child {
+    margin: 0;
+  }
+}
+@media (max-width: 440px) {
+  .combat,
+  .map-actions,
+  .map-tools {
+    gap: 4px;
+  }
+  .viewport output:not(:empty) {
+    max-width: 65%;
+  }
+}
+/* Rise as a group, then separate into the final icon spacing. */
+:is(.map-camera, .map-tools, .map-actions, .combat, .identity) .glyph {
+  animation: hud-split 1.02s both;
+}
+:is(.map-tools, .combat, .map-actions)
+  .map-control:first-child:not(:only-child) {
+  --spread-x: 50px;
+}
+:is(.map-tools, .combat, .map-actions)
+  .map-control:last-child:not(:only-child) {
+  --spread-x: -50px;
+}
+.map-camera .map-control:first-child {
+  --spread-y: 54px;
+}
+.map-camera .map-control:last-child {
+  --spread-y: -60px;
+}
+@keyframes hud-split {
+  0% {
+    opacity: 0;
+    translate: var(--spread-x, 0px) calc(var(--spread-y, 0px) + 28px);
+    scale: 0.1;
+  }
+  47% {
+    opacity: 1;
+    translate: var(--spread-x, 0px) var(--spread-y, 0px);
+    scale: 0.54;
+  }
+  83% {
+    translate: 0 -2px;
+    scale: 1.05;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.map-camera .glyph {
+  transform: scale(0.5);
+}
+:is(.map-actions, .combat) .glyph {
+  animation-duration: 0.38s;
+}
