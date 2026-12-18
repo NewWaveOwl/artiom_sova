@@ -1,0 +1,121 @@
+.tonkk {
+  container-type: inline-size;
+  max-width: clamp(360px, calc((100dvh - 425px) * 33 / 19), 700px);
+  margin-inline: auto;
+  user-select: none;
+  color: #e7f4fd;
+}
+.scoreline,
+.drive {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 1vw, 10px);
+  justify-content: space-between;
+  margin: 6px 0;
+  font: 700 clamp(12px, 3cqw, 17px) monospace;
+}
+.scoreline {
+  min-height: 46px;
+}
+.scoreline:not(:has(button))::after {
+  content: '';
+  width: 46px;
+}
+.scoreline b,
+.tank {
+  color: #72e6cd;
+}
+.terminal {
+  aspect-ratio: 33/19;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(#28505733 1px, transparent 1px),
+    linear-gradient(90deg, #28505733 1px, transparent 1px), #060f17;
+  background-size: calc(100% / 33) calc(100% / 19);
+  outline: 2px solid #32606b;
+  border-radius: 5px;
+  font: 700 2.85cqw/1 monospace;
+}
+.terminal b {
+  position: absolute;
+  translate: -50% -50%;
+  text-shadow: 0 0 0.5em currentColor;
+}
+.enemy,
+.instructions em {
+  color: #ff7a66;
+  font-style: normal;
+}
+.ammo,
+.instructions strong {
+  color: #ffd469;
+}
+.run-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: #06131c70;
+  font: 700 clamp(18px, 5cqw, 30px) var(--heading);
+  text-shadow: 0 2px 6px #03101a;
+}
+.run-menu button,
+.turret-switch {
+  padding: 10px 22px;
+  background: #72e6cd;
+  color: #092131;
+  border-radius: 7px;
+  font: 700 15px 'Noto Sans Variable';
+  text-shadow: none;
+}
+.drive {
+  justify-content: center;
+  gap: 4px;
+  margin-top: 14px;
+  touch-action: none;
+}
+.drive button {
+  touch-action: none;
+}
+.drive .turret-switch {
+  padding: 9px 10px;
+  font-size: 14px;
+  margin-left: 5px;
+}
+.drive kbd {
+  font: 700 12px monospace;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.drive .key-w img {
+  rotate: -90deg;
+}
+.drive .key-a img {
+  rotate: 180deg;
+}
+.drive .key-s img {
+  rotate: 90deg;
+}
+.drive .key-w {
+  order: -1;
+}
+.drive .key-a {
+  order: -2;
+}
+.instructions {
+  color: #b9ccdb;
+  font-size: 14px;
+  line-height: 1.6;
+}
+@container (width<325px) {
+  .drive kbd {
+    display: none;
+  }
+  .drive {
+    gap: 0;
+  }
+}

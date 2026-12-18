@@ -6,11 +6,11 @@ export default {
   category: 'Strategy game',
   stack: 'Godot / C#',
   description:
-    'I built this hex-grid strategy game with Matthew Buzzetti. We started with C# and WPF at college. The Godot version carries forward the turn system, unit abilities and map editor.',
+    'A hex strategy game I built with Matthew Buzzetti. These screens show the original C# game and map editor before our move to Godot.',
   links: {
-    'View public repository': 'https://github.com/NewWaveOwl/New_Dawn_godot',
+    GitHub: 'https://github.com/NewWaveOwl/New_Dawn_godot',
   },
-  images: ['game/tile_mountain', 'game/tile_alloyfield', 'game/unit_breacher'],
+  images: ['NewDawn.png', 'NewDawnEditor.png'],
   number: 1,
-  biome: 'Game Foundry',
+  biome: 'Games',
 };

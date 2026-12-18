@@ -1,150 +1,113 @@
-.signature,
-.status,
-.location,
-nav {
+.viewport {
+  --edge: clamp(10px, 1.6vw, 22px);
+}
+.viewport > .identity,
+.map-tools,
+.map-camera,
+.combat,
+.map-actions {
   position: absolute;
+  z-index: 3;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-.signature,
-.status,
-.location {
-  font: 23px/1.25 var(--heading);
-  text-align: left;
+.viewport > .identity {
+  left: var(--edge);
+  top: var(--edge);
 }
-.signature {
-  top: 20px;
-  left: 22px;
-  padding: 7px 18px 7px 10px;
+.map-tools {
+  top: var(--edge);
+  right: var(--edge);
 }
-.signature img {
-  width: 36px;
+.map-camera {
+  bottom: var(--edge);
+  right: var(--edge);
+  flex-direction: column;
 }
-.location small,
-.status small {
-  font: 700 11px 'Noto Sans Variable';
-  color: #466370;
-  display: block;
+.map-camera button:last-child {
+  margin-top: 6px;
 }
-.status small,
-.location small {
-  text-transform: uppercase;
-  font-size: 10px;
-  margin-bottom: 4px;
+.combat {
+  left: var(--edge);
+  bottom: var(--edge);
 }
-.status {
-  padding: 6px 30px 6px 8px;
-  font-size: 20px;
+.combat.Blue {
+  --team-color: #6ebbff;
 }
-.status img {
-  width: 54px;
-  background: #c6dcd8;
-  border-radius: 12px;
-  image-rendering: pixelated;
+.combat.Red {
+  --team-color: #ff7a66;
 }
-.location {
-  display: block;
-  bottom: 22px;
-  right: 22px;
-  padding: 9px 16px;
-  min-width: 245px;
-  font-size: 20px;
-  border-left: 5px solid #a899d0;
-}
-nav {
-  top: 24px;
-  right: 26px;
-}
-nav button {
-  display: flex;
-  align-items: center;
-  padding: 9px;
-  gap: 7px;
-  font: bold 14px 'Noto Sans Variable';
-}
-nav img {
-  width: 22px;
-}
-.preview {
+.combat::before {
+  content: '';
   position: absolute;
-  bottom: 108px;
+  bottom: -4px;
+  left: 9px;
+  right: 9px;
+  height: 3px;
+  background: var(--team-color);
+}
+.map-actions {
   left: 50%;
+  bottom: var(--edge);
   transform: translateX(-50%);
-  padding: 10px 16px;
-  font-weight: bold;
-  white-space: nowrap;
 }
-@media (max-width: 720px) {
-  .signature {
-    left: 8px;
-    top: 10px;
-    font-size: 16px;
-    padding: 8px;
-    gap: 4px;
-  }
-  .signature img {
-    width: 26px;
-  }
-  nav {
-    right: 8px;
-    top: 10px;
-    gap: 4px;
-  }
-  nav button {
-    display: grid;
-    justify-items: center;
-    padding: 5px 8px;
+.map-actions:empty {
+  display: none;
+}
+@media (max-height: 410px) {
+  .map-camera {
     gap: 2px;
-    font-size: 10px;
-    border-radius: 12px;
   }
-  .location {
-    display: none;
+  .map-camera button:last-child {
+    margin: 0;
   }
-  .status {
-    padding: 5px;
+}
+@media (max-width: 440px) {
+  .combat,
+  .map-actions,
+  .map-tools {
     gap: 4px;
-    font-size: 15px;
-    left: 8px;
-    bottom: 10px;
   }
-  .status img {
-    width: 36px;
-  }
-  .status small {
-    font-size: 8px;
-  }
-  .camera {
-    right: 8px;
-    left: auto;
-    bottom: 10px;
-    transform: none;
+  .viewport output:not(:empty) {
+    max-width: 65%;
   }
 }
-@media (max-width: 365px) {
-  .signature img,
-  .status img {
-    display: none;
-  }
+/* Rise as a group, then separate into the final icon spacing. */
+:is(.map-camera, .map-tools, .map-actions, .combat, .identity) .glyph {
+  animation: hud-split 0.6s both;
 }
-@media (max-height: 500px) {
-  .location {
-    display: none;
+:is(.map-tools, .combat, .map-actions)
+  .map-control:first-child:not(:only-child) {
+  --spread-x: 50px;
+}
+:is(.map-tools, .combat, .map-actions)
+  .map-control:last-child:not(:only-child) {
+  --spread-x: -50px;
+}
+.map-camera .map-control:first-child {
+  --spread-y: 54px;
+}
+.map-camera .map-control:last-child {
+  --spread-y: -60px;
+}
+@keyframes hud-split {
+  0% {
+    opacity: 0;
+    translate: var(--spread-x, 0px) calc(var(--spread-y, 0px) + 28px);
+    scale: 0.1;
   }
-  .signature {
-    top: 6px;
-    left: 6px;
+  45% {
+    opacity: 1;
+    translate: var(--spread-x, 0px) var(--spread-y, 0px);
+    scale: 0.54;
   }
-  nav {
-    top: 6px;
-    right: 6px;
+  82% {
+    translate: 0 -2px;
+    scale: 1.05;
   }
-  .status {
-    bottom: 6px;
-    left: 6px;
-  }
-  .camera {
-    bottom: 6px;
+  100% {
+    translate: 0 0;
+    scale: 1;
   }
 }

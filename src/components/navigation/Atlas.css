@@ -2,130 +2,137 @@
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  color: #f1f8f7;
+  background: radial-gradient(ellipse at center, #274651, #10222f 78%);
+  padding: clamp(14px, 3vw, 36px);
 }
-.map {
+.atlas header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atlas h1 {
+  margin: 0;
+  font: 650 clamp(25px, 3vw, 40px)/1 var(--heading);
+  letter-spacing: -0.04em;
+}
+.chart {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.atlas .map {
   position: relative;
-  width: min(100vw, 155dvh);
+  aspect-ratio: var(--ratio);
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  isolation: isolate;
 }
 .map button {
   position: absolute;
-  transform: translate(-50%, -50%);
-  color: white;
-  font-size: 13px;
-  font-weight: bold;
-  background: #102128ef;
-  border-radius: 5px;
-  border: 1px solid white;
-  padding: 5px 7px;
+  translate: -50% -50%;
+  border-radius: 7px;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 700 clamp(11px, 2.1cqw, 14px) 'Noto Sans Variable';
+  width: clamp(22px, 4cqw, 36px);
+  aspect-ratio: 1;
+  box-shadow: 0 3px 8px #0b1c2a99;
 }
-.map .region {
-  font-size: 15px;
-  border: 0;
-  padding: 6px 12px;
-}
-.map button:hover {
-  outline: 3px solid #ffba00;
+
+.map .visitor {
   z-index: 1;
+  box-shadow:
+    0 0 0 3px #192d38,
+    0 0 8px 4px #ffdf72;
 }
-.atlas .glass {
-  position: absolute;
-  padding: 13px 18px;
-  border-radius: 6px;
-  font-weight: 700;
+.map .atlas-vault {
+  z-index: 2;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  background: transparent;
+  display: grid;
+  place-content: center;
+  filter: drop-shadow(0 2px 3px #06111c);
 }
-.atlas header {
-  top: 18px;
-  left: 20px;
-  font: 26px var(--heading) !important;
-  border-left: 5px solid var(--blue);
+.map .atlas-vault .glyph {
+  scale: 0.84;
 }
-.atlas small {
-  display: block;
-  font: 600 12px 'Noto Sans Variable';
-  color: #466370;
+.map .atlas-vault:is(:hover, :focus-visible) .glyph::before {
+  background: #fff;
 }
-.ground {
-  right: 20px;
-  top: 18px;
+@container (width < 660px) {
+  .map .atlas-vault .glyph {
+    scale: 0.6;
+  }
+}
+.map button:is(:hover, :focus-visible) {
+  outline: 3px solid #ffd469;
+  z-index: 3;
+}
+.map .hq {
+  background: var(--faction);
 }
 .atlas footer {
-  bottom: 20px;
-  left: 20px;
+  border-top: 1px solid #ffffff36;
+  padding-top: 12px;
 }
-@media (max-width: 750px) {
-  .map {
-    width: 124vw;
-    left: -12vw;
-  }
+.atlas h2 {
+  margin: 0;
+  font: 600 18px var(--heading);
+}
+.visited-list img {
+  width: 18px;
+  height: 18px;
+}
+.atlas h2 span {
+  color: #82eaca;
+  margin-left: 4px;
+}
+.atlas footer p {
+  margin: 5px 0;
+  color: #c7dade;
+  font-size: 14px;
+}
+.visited-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  max-height: 19dvh;
+  overflow: auto;
+  padding: 3px;
+}
+.visited-list button {
+  background: #213944;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #44616f;
+  padding: 8px 13px 8px 6px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.visited-list button:hover {
+  border-color: #82eaca;
+}
+@media (max-height: 510px) {
   .atlas {
-    display: flex;
+    padding: 8px 12px;
+    gap: 3px;
   }
-  .map .region {
-    font-size: 10px;
-    padding: 3px;
+  .atlas h2 {
+    font-size: 15px;
   }
-  .map button {
-    font-size: 11px;
-    padding: 4px;
-  }
-  .atlas header {
-    font-size: 18px !important;
-    left: 8px;
-  }
-  .atlas .glass {
-    padding: 9px;
-  }
-  .ground {
-    right: 8px;
-    font-size: 13px;
-  }
-  .atlas small {
-    font-size: 10px;
-  }
-}
-@media (max-height: 520px) {
   .atlas footer {
-    display: none;
+    padding-top: 6px;
   }
-  .map .region {
-    font-size: 10px;
+  .visited-list {
+    flex-wrap: nowrap;
   }
-}
-.map {
-  flex-shrink: 0;
-}
-@media (max-width: 750px) {
-  .map button:not(.region) {
-    padding: 3px;
-    font-size: 10px;
-  }
-  .map .region {
-    font-size: 9px;
-  }
-}
-@media (max-height: 520px) {
-  .atlas {
-    display: grid;
-  }
-  .atlas .map {
-    width: min(100vw, 145dvh);
-    left: auto;
-  }
-  .atlas header {
-    font-size: 15px !important;
-    padding: 6px;
-    left: 5px;
-    top: 5px;
-  }
-  .atlas .ground {
-    top: 5px;
-    right: 5px;
-    font-size: 12px;
-    padding: 8px;
-  }
-  .atlas .map button {
-    font-size: 10px;
-    padding: 3px;
+  .visited-list button {
+    white-space: nowrap;
   }
 }

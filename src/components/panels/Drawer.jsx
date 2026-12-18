@@ -1,29 +1,37 @@
-import { useEffect, useRef } from 'react';
-import { animateDrawer } from '../../motion/animateDrawer';
+import Control from '../hud/Control';
+import { useRef } from 'react';
+import { usePanelMotion } from '../../motion/animateDrawer';
 import './Drawer.css';
 export default function Drawer({ title, close, children }) {
   const ref = useRef();
-  useEffect(() => {
-    const el = ref.current;
-    el.showModal();
-    const cleanup = animateDrawer(el);
-    return () => {
-      cleanup?.();
-      el.close();
-    };
-  }, []);
+  const dismiss = usePanelMotion(ref, close);
   return (
     <dialog
       ref={ref}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
       onClick={(e) => {
-        if (e.clientX < ref.current.getBoundingClientRect().left) close();
+        if (e.target === ref.current) {
+          const r = ref.current.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            dismiss();
+        }
       }}
     >
-      <button className="close" onClick={close}>
-        Close ×
-      </button>
+      <Control
+        className="close"
+        label={'Close ' + title}
+        icon="close"
+        onClick={dismiss}
+      />
       {children}
     </dialog>
   );

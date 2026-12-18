@@ -1,0 +1,298 @@
+.award {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 8;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  box-shadow: 0 8px 22px #04122066;
+  color: #f3f8f4;
+  background: #0c1a26;
+  border-left: 6px solid var(--signal);
+  border-radius: 10px;
+  padding: 14px 26px 14px 25px;
+  width: min(508px, calc(100% - 24px));
+  min-height: 98px;
+  animation: award-drop 6s both;
+}
+.award.Blue {
+  --signal: #6ebbff;
+}
+.award.Red {
+  --signal: #ff7a66;
+}
+.award.recovery {
+  --signal: #47e4be;
+  animation-duration: 4.4s;
+}
+.award small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font: bold 12px monospace;
+  color: #ffd469;
+}
+.award strong {
+  display: block;
+  font: 700 20px/1.4 var(--heading);
+  position: relative;
+  white-space: pre;
+  color: white;
+}
+.award p {
+  margin: 0;
+  font-size: 14px;
+}
+@keyframes award-drop {
+  0% {
+    transform: translateY(calc(-100% - 64px));
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  5% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+  7%,
+  85% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    transform: translateY(calc(-100% - 64px));
+    opacity: 0;
+  }
+}
+@media (max-width: 650px) {
+  .award.recovery {
+    top: 74px;
+  }
+  .award {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .award small {
+    font-size: 11px;
+  }
+  .award p {
+    font-size: 12px;
+  }
+}
+.award .glyph {
+  animation: trophy-pop 0.55s 0.32s both;
+}
+.award-title {
+  position: absolute;
+  clip-path: inset(100%);
+}
+.award-fill {
+  color: white;
+  font-kerning: none;
+}
+.award-fill span {
+  display: inline-block;
+  position: relative;
+}
+.award-fill span::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  color: var(--signal);
+  animation: letter-fill 0.55s cubic-bezier(0.23, 0.72, 0.26, 1)
+    calc(0.8s + 0.065s * var(--i)) both;
+}
+@keyframes letter-fill {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes trophy-pop {
+  0% {
+    scale: 0.72;
+    rotate: -12deg;
+  }
+  60% {
+    scale: 1.14;
+    rotate: 5deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .award-title {
+    color: var(--signal);
+    clip-path: none;
+    position: static;
+  }
+  .award-fill {
+    display: none;
+  }
+}
+.award[data-variant='1'] {
+  animation-name: trophy-drop;
+}
+@keyframes trophy-drop {
+  0% {
+    transform: translateY(-160%) scale(0.82);
+  }
+  7% {
+    transform: translateY(10px) scale(1.03);
+  }
+  11%,
+  83% {
+    transform: translateY(0) scale(1);
+  }
+  94%,
+  100% {
+    transform: translateY(-160%) scale(0.85);
+  }
+}
+
+/* The trophy arrives alone. The panel grows from underneath it, then the title fills. */
+.award[data-center] {
+  --duration: 6s;
+  --panel: #0b1b29f5;
+  --label-delay: 1.22s;
+  width: min(400px, calc(100% - 24px));
+  padding: 0;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  border: none;
+  box-shadow: none;
+  text-align: center;
+  background: transparent;
+  animation: crest-exit var(--duration) both;
+}
+.award.recovery[data-center] {
+  --duration: 4.4s;
+}
+.award[data-center] .glyph {
+  z-index: 1;
+  filter: none;
+  animation: crest-in 0.62s cubic-bezier(0.18, 0.78, 0.21, 1) both;
+}
+.award[data-center] > div {
+  margin-top: -23px;
+  padding: 32px 18px 15px;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.award[data-center] > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 14px;
+  background: var(--panel);
+  border-top: 2px solid var(--signal);
+  box-shadow: 0 8px 25px #04122066;
+  animation: unfold var(--duration) both;
+}
+.award[data-center] small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.award[data-center] strong {
+  font-size: clamp(22px, 4vw, 28px);
+  line-height: 1.45;
+}
+.award[data-center] :is(small, strong, p) {
+  animation: award-copy var(--duration) both;
+}
+.award[data-center] .award-fill span::after {
+  animation-delay: calc(var(--label-delay) + 0.065s * var(--i));
+}
+.award[data-variant='3'] > div::before {
+  display: none;
+}
+.award[data-variant='3'] > div {
+  text-shadow:
+    0 2px 2px #020d18,
+    0 0 6px #020d18,
+    0 0 14px #020d18;
+  filter: drop-shadow(0 2px 4px #071926);
+}
+.award[data-variant='3'] .glyph {
+  clip-path: none;
+  background: none;
+  filter: drop-shadow(0 2px 3px #020d18) drop-shadow(0 0 5px #040b15);
+}
+.award[data-variant='3'] .glyph::before,
+.award[data-variant='3'] .glyph::after {
+  display: none;
+}
+.award[data-variant='3'] .glyph img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+@keyframes crest-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-58px) scale(0.18);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.35);
+  }
+  100% {
+    transform: translateY(0) scale(1.12);
+  }
+}
+@keyframes unfold {
+  0%,
+  8%,
+  92%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 49% 99% round 18px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+    clip-path: inset(0 35% 85% round 18px);
+  }
+  16%,
+  85% {
+    opacity: 1;
+    clip-path: inset(0 round 14px);
+  }
+}
+@keyframes award-copy {
+  0%,
+  13%,
+  89%,
+  100% {
+    transform: translateY(-10px) scale(0.94);
+    opacity: 0;
+  }
+  18%,
+  83% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes crest-exit {
+  0%,
+  91% {
+    opacity: 1;
+    transform: none;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: translateY(-65px) scale(0.6);
+  }
+}

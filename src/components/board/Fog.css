@@ -1,0 +1,169 @@
+.viewport:not(.won) {
+  background: #1d3746;
+}
+.fog {
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+}
+.fog .cloud {
+  animation: fog-bank 26s ease-in-out infinite alternate;
+}
+.fog .mist {
+  animation: fog-bank 38s ease-in-out infinite alternate-reverse;
+}
+@keyframes fog-bank {
+  from {
+    transform: translate(-2%, 0);
+  }
+  to {
+    transform: translate(3%, -3%);
+  }
+}
+.world .beacon,
+.world .site,
+.world .heal-tower {
+  z-index: 2;
+}
+.world .veiled {
+  pointer-events: none;
+}
+.veiled > :not(img),
+.world .veiled.beacon img:first-child,
+.world .veiled.hq::before {
+  display: none;
+}
+.viewport .world .veiled img {
+  mask-image: linear-gradient(black 15%, #000c 35%, transparent 64%);
+  opacity: 0.87;
+  filter: brightness(1.3) drop-shadow(0 0 6px #bdfaff);
+}
+.world .veiled.beacon img + img {
+  top: -16px;
+  filter: brightness(1.7) drop-shadow(0 0 7px #ffd67c);
+}
+.world .waypoint {
+  z-index: 3;
+}
+.world .troop:not(.hq) {
+  z-index: 3;
+}
+.world .troop.targetable {
+  z-index: 7;
+}
+.world .site img,
+.world .heal-tower img {
+  width: 114px;
+  height: 114px;
+  left: -57px;
+  top: -70px;
+}
+.world .site small,
+.world .heal-tower b {
+  top: 27px;
+}
+.world .troop.hq {
+  width: 116px;
+  height: 116px;
+  margin: -72px 0 0 -58px;
+}
+.world .troop.hq b {
+  top: 85%;
+}
+.world .troop.hq::before {
+  bottom: 2px;
+}
+.world .troop.hq meter {
+  top: -6px;
+}
+.world .site.occupied:not(.veiled) img {
+  opacity: 0.46;
+}
+.world .site.occupied small {
+  display: none;
+}
+.world .veiled::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -35px;
+  width: 104px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, #a0f2ff44, transparent 70%);
+  z-index: -1;
+}
+.world .veiled.hq::after {
+  left: 50%;
+  top: 24%;
+}
+.world .veiled.beacon::after {
+  background: radial-gradient(ellipse, #ffde8e52, transparent 68%);
+}
+.world .beacon:not(.veiled) b {
+  box-shadow: 0 2px 8px #08162870;
+}
+.world .beacon:not(.veiled) img + img {
+  filter: drop-shadow(0 0 5px #ffe5a2);
+}
+.starting .world::after {
+  content: '';
+  position: absolute;
+  inset: -140vh -140vw;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse 60vw 75vh at center,
+    transparent,
+    #03111de0
+  );
+}
+.power-on {
+  position: absolute;
+  left: -68px;
+  top: -82px;
+  width: 136px;
+  height: 136px;
+  z-index: 3;
+  transition: scale 0.22s;
+}
+.power-on img {
+  width: 100%;
+  image-rendering: pixelated;
+  animation: power-pulse 1.7s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px #66ffe6);
+}
+.power-on::before {
+  content: '';
+  position: absolute;
+  inset: -65px;
+  background: radial-gradient(ellipse, #74ffe965, transparent 69%);
+  pointer-events: none;
+}
+.power-on:hover,
+.power-on:focus-visible {
+  scale: 1.14;
+}
+@keyframes power-pulse {
+  0% {
+    filter: brightness(1.1) drop-shadow(0 0 5px #5ad9c7);
+  }
+  100% {
+    filter: brightness(1.35) drop-shadow(0 0 18px #80ffe4);
+    translate: 0 -6px;
+  }
+}
+.viewport:not(.starting) .world .terrain {
+  animation: reveal-terrain 0.66s ease-out;
+}
+@keyframes reveal-terrain {
+  from {
+    opacity: 0;
+    clip-path: circle(0% at center);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(64% at center);
+  }
+}

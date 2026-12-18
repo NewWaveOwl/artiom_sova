@@ -1,26 +1,21 @@
 import { biomes, vaults } from '../../data/vaults';
 import Drawer from '../panels/Drawer';
+import { Glyph } from '../hud/Control';
 export default function ProjectIndex({ close, setPanel }) {
   return (
-    <Drawer title="World vaults" close={close}>
+    <Drawer title="Vaults" close={close}>
       <section className="index">
-        <h1>World vaults</h1>Open a brochure from any biome.
-        {biomes.map((b) => (
-          <div key={b}>
-            <h2>{b}</h2>
+        <h1>Vaults</h1>
+        {biomes.map((group) => (
+          <div key={group}>
+            <h2>{group}</h2>
             {vaults
-              .filter((v) => v.biome === b)
+              .filter((v) => v.biome === group)
               .map((v) => (
-                <button
-                  className="link"
-                  key={v.id}
-                  style={{
-                    background: v.color,
-                    borderLeft: '4px solid ' + v.accent,
-                  }}
-                  onClick={() => setPanel(v)}
-                >
-                  {v.name}　→
+                <button className="link" key={v.id} onClick={() => setPanel(v)}>
+                  <Glyph icon={v.number === 10 ? 'play' : 'folder'} />
+                  {v.name}
+                  <span>{v.number === 10 ? 'Play here' : v.category}</span>
                 </button>
               ))}
           </div>

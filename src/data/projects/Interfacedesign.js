@@ -6,14 +6,14 @@ export default {
   category: 'Two ways to plan a trip',
   stack: 'Figma / Interaction design',
   description:
-    'I explored two routes through a trip planner. RND Transit uses a time budget to suggest a surprise route. TravelTracker gives travelers control over every stop.',
+    'RND Transit picks a destination for you. TravelTracker lets you choose each stop.',
   links: {
-    'RND Transit prototype':
+    'RND Transit · Figma':
       'https://www.figma.com/design/EBOrT92jIVwFv0mB8jeeVY/RndTransit_main?node-id=86-9',
-    'TravelTracker prototype':
+    'TravelTracker · Figma':
       'https://www.figma.com/design/7eOFtBm64Ep9fQXr0TtUSC/TravelTracker?node-id=181-2898',
   },
-  images: ['projects/ArtworkRnd', 'projects/ArtworkTravel'],
+  images: ['TransitRoute.png', 'TripPlanner.mp4'],
   number: 6,
-  biome: 'Design Summit',
+  biome: 'Design',
 };

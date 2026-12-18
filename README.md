@@ -8,11 +8,23 @@ Use Node.js 24.19 or later and npm. Run `npm ci` and `npm run dev`, then open th
 
 ## Portfolio controls
 
-Select Breacher or Protectors, choose Move, then click an outlined hex. Each step or successful ability advances one turn. Switching is free. Shield an adjacent ally, or walk northeast and use Displace next to Sunlight. Reactions preview damage and never end a visit. Open vault appears on a flag. A frozen pass connects Design Summit to the landing area.
+Press **Space** or tap the entry button. On your first visit, click the glowing robot to reveal the map. Click the robot to toggle its actions or double-click to switch robots. Choose **Move** and select a reachable hex. Drag to pan, scroll to zoom and use **Recenter** to return to your robot. **Atlas** shows explored terrain and lets you reopen visited vaults.
 
-Drag to pan, use the wheel or + and − to zoom, and choose Center to return to the robot. Keyboard controls include Tab, Enter, arrow keys, +, − and Escape. Vaults opens all nine brochures directly. Atlas focuses the camera without moving either unit. Choose the portrait for the biography.
+Choose **Open vault** at a flag or use **Vaults** to browse all ten entries. To play **TONKK**, choose **Play** and use WASD or the on-screen arrows to move or fire. Press F to switch modes, P to pause and Escape to return to the game menu.
 
-Run `node --test src/actions/game.test.js` to check routes, targeting and turn resolution. The terrain layer and controls are local Figma exports. The units and terrain sprites come from New Dawn.
+Quick Fade is the default death animation. Press **Space** to respawn. Compare the motion options by opening `/artiom_sova/motion/#death` locally.
+
+## Living battlefield
+
+While you explore, Blue and Red ignore your squad. Each turn takes 30 seconds and four turns make a full day. The light on water and the direction of shadows show time passing. Opening a panel or hiding the tab pauses the simulation.
+
+- Select the trophy to see the battle report, join an army or check achievements. Attacking or displacing an enemy joins the opposing team.
+- In combat, move each robot once before attacking or using its ability. **End turn** resolves the rest of the round for both armies. **Resign** restores free movement immediately. Spent actions refresh next turn.
+- Only the two visitor robots heal within one hex of a green tower. They recover 10% every two seconds while exploring or 25% per combat turn.
+- Each army starts with four units and can field up to 15. Each HQ produces 5 alloy per turn. A quarry adds 4 alloy, a refinery adds 7 alloy and a fuel extractor adds 5 fuel. Only armies can claim resources and train troops.
+- Destroy the rival HQ or defeat all its troops to take control of the map. After six seconds the winning side returns to its starting squad, its rival deploys on the opposite flank and you resume exploring as a neutral visitor. Achievements stay in this browser under `new-dawn.achievements.v1` in local storage.
+
+Run `node --test src/actions/game.test.js src/actions/tonkk.test.js` to check routes, combat, production, healing and consecutive battles. The [battlefield overview in Figma](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=206-38297) shows the opening formation. The sprites and combat stats come from [New Dawn](https://github.com/NewWaveOwl/New_Dawn_godot). Movement priorities and the economy are specific to the portfolio. The Lucide icon license is in `src/assets/game/Lucide-LICENSE.txt`.
 
 ## Figma design history
 
@@ -27,7 +39,7 @@ The current Figma review compares four interfaces on Glacier Relay and Ember Coa
 
 ## Ground terrain studies
 
-The selected concept now opens with an animated owl and spawns the player into a full-screen New Dawn world. The four color studies share nine vaults in the Game Foundry, Software Docks, Design Summit and Personal Grove.
+The original terrain studies open with an animated owl. The four color studies share nine vaults in the Game Foundry, Software Docks, Design Summit and Personal Grove.
 
 - [Ember Coast](https://www.figma.com/proto/WXOpEnnAJmpNLTRKAmWuk4/emailer?page-id=52%3A2552&node-id=72-26852&starting-point-node-id=72%3A26852&scaling=scale-down)
 - [Ion Basin](https://www.figma.com/proto/WXOpEnnAJmpNLTRKAmWuk4/emailer?page-id=52%3A2552&node-id=72-27032&starting-point-node-id=72%3A27032&scaling=scale-down)

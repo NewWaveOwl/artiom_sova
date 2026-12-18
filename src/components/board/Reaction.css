@@ -1,0 +1,194 @@
+.strike {
+  position: absolute;
+  margin-top: -36px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  z-index: 7;
+  --tint: #ffb45b;
+}
+.strike i {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  background: var(--tint);
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 5px var(--tint));
+}
+.strike .contact {
+  left: 100%;
+  width: 74px;
+  height: 74px;
+  mask: url('../../assets/game/spark_06.png') center/contain no-repeat;
+  animation: hit 0.33s var(--impact) ease-out backwards;
+}
+@keyframes hit {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  20% {
+    opacity: 1;
+    scale: 0.8;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+.Breacher {
+  --tint: #59ffff;
+}
+.Hawk {
+  --tint: #ffe14c;
+}
+:is(.Breacher, .Hawk) .travel {
+  left: 75%;
+  width: 110px;
+  height: 112px;
+  mask: url('../../assets/game/slash_01.png') center/contain no-repeat;
+  animation: cut 0.45s var(--delay) ease-out backwards;
+}
+.Hawk .travel {
+  rotate: 180deg;
+  animation-direction: reverse;
+}
+@keyframes cut {
+  0% {
+    opacity: 0;
+    transform: scale(0.38) rotate(-115deg);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.15) rotate(-60deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.88) rotate(40deg);
+  }
+}
+.Rebel .launch {
+  width: 52px;
+  height: 62px;
+  left: 25px;
+  rotate: 90deg;
+  mask: url('../../assets/game/muzzle_02.png') center/contain no-repeat;
+  animation: hit 0.14s var(--delay) 3;
+}
+.Rebel .travel,
+.Railgunner .travel,
+.Protectors .travel {
+  width: 17px;
+  height: 4px;
+  border-radius: 40%;
+  background: #fff;
+  box-shadow: 0 0 7px 2px var(--tint);
+  animation: fly 0.14s var(--delay) 3;
+}
+@keyframes fly {
+  0% {
+    opacity: 0;
+    left: 6%;
+  }
+  20%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    left: 100%;
+  }
+}
+.Rebel .contact {
+  mask-image: url('../../assets/game/smoke_02.png');
+  width: 54px;
+  height: 54px;
+  animation-duration: 0.5s;
+}
+.Railgunner {
+  --tint: #beb4ff;
+}
+.Railgunner .travel {
+  width: 36px;
+  animation: fly 0.11s calc(var(--delay) + 0.29s) linear;
+}
+:is(.Railgunner, .Sunlight) .launch {
+  width: 94px;
+  height: 94px;
+  mask: url('../../assets/game/flare_01.png') center/contain no-repeat;
+  animation: charge 0.52s var(--delay) ease-in;
+}
+@keyframes charge {
+  0% {
+    scale: 0.1;
+    opacity: 0;
+  }
+  70% {
+    scale: 1.15;
+    opacity: 1;
+  }
+  100% {
+    scale: 0.15;
+    opacity: 0;
+  }
+}
+.Sunlight {
+  --tint: #ff682a;
+}
+.Sunlight .travel {
+  height: 6px;
+  width: 100%;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, white, #ffe7b9);
+  box-shadow: 0 0 11px 4px var(--tint);
+  animation: ray 0.58s calc(var(--delay) + 0.32s);
+  transform-origin: left;
+}
+@keyframes ray {
+  0% {
+    opacity: 0;
+    scale: 0 1;
+  }
+  20%,
+  72% {
+    opacity: var(--strength);
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 0.1;
+  }
+}
+.Protectors,
+.Shield {
+  --tint: #44ffe1;
+}
+.Protectors .travel {
+  width: 27px;
+  height: 27px;
+  background: #72ffe2;
+  box-shadow:
+    inset -7px 0 8px white,
+    0 0 15px cyan;
+  animation: fly 0.34s var(--delay) ease-in;
+}
+:is(.Shield, .Protectors, .Displace) .contact {
+  mask-image: url('../../assets/game/circle_02.png');
+  width: 106px;
+  height: 106px;
+  animation-duration: 0.55s;
+}
+.Displace {
+  --tint: #e29eff;
+}
+.Displace .travel {
+  width: 48px;
+  height: 85px;
+  mask: url('../../assets/game/slash_01.png') center/contain no-repeat;
+  rotate: -90deg;
+  animation: fly 0.26s var(--delay) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike {
+    display: none;
+  }
+}

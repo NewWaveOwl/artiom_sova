@@ -6,12 +6,12 @@ export default {
   category: 'Student hackathon',
   stack: 'Visual identity / 2026 and 2027',
   description:
-    'I co-organized JAC Hacks 2026 for over 120 participants and designed logos, posters, stickers and social graphics. The 2027 identity continues that work.',
+    'I co-organized JAC Hacks 2026 and designed its identity and event materials. The last image is a background study for 2027.',
   links: {
-    'View JAC Hacks design file':
+    Figma:
       'https://www.figma.com/design/U7B6UaSUjTXzjTMxDLeNE7/JacHacks2026?node-id=0-1',
   },
-  images: ['projects/ArtworkJac'],
+  images: ['Jac2026.svg', 'JacLogo.png', 'Jac2027.svg'],
   number: 7,
-  biome: 'Design Summit',
+  biome: 'Design',
 };

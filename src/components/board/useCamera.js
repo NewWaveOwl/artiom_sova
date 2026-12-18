@@ -1,32 +1,27 @@
+import { constrain } from '../../utils/cameraBounds';
 import { useRef, useState, useEffect } from 'react';
 import { point } from '../../utils/hexCoordinates';
 
+const fit = (view) => constrain(view, window.innerWidth, window.innerHeight);
 export default function useCamera(paused) {
-  const [view, setView] = useState({ left: 0, top: 0, scale: 1 });
+  const [view, setView] = useState(() => fit({ left: 0, top: 0, scale: 0.87 }));
   const drag = useRef(null);
-  const clamp = (x, max) => Math.min(max, Math.max(-max, x));
   function center(id) {
-    setView((v) => ({ ...v, ...point(id) }));
+    setView((v) => fit({ ...v, ...point(id) }));
   }
   function zoom(factor) {
-    setView((v) => ({
-      ...v,
-      scale: Math.max(
-        0.62,
-        Math.min(
-          innerHeight < 530 ? 1.15 : Math.min(2, (innerHeight / 2 - 100) / 112),
-          v.scale * factor,
-        ),
-      ),
-    }));
+    setView((v) => fit({ ...v, scale: v.scale * factor }));
   }
   function pan(x, y) {
-    setView((v) => ({
-      ...v,
-      left: clamp(v.left + x / v.scale, 760),
-      top: clamp(v.top + y / v.scale, 600),
-    }));
+    setView((v) =>
+      fit({ ...v, left: v.left + x / v.scale, top: v.top + y / v.scale }),
+    );
   }
+  useEffect(() => {
+    const resize = () => setView((v) => fit(v));
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   useEffect(() => {
     if (paused) return;
     function key(e) {
@@ -52,10 +47,18 @@ export default function useCamera(paused) {
   return {
     center,
     zoom,
+    atMin: scale <= view.minScale,
+    atMax: scale >= view.maxScale,
     scale,
     style: {
       transform:
-        'scale(' + scale + ') translate(' + -left + 'px,' + -top + 'px)',
+        'translate(' +
+        -left * scale +
+        'px,' +
+        -top * scale +
+        'px) scale(' +
+        scale +
+        ')',
       '--inverse': 1 / scale,
       '--zoom': scale,
     },

@@ -5,14 +5,15 @@ export default {
   accent: '#FFC075',
   category: 'Trip planner',
   stack: 'Blazor / .NET / PostgreSQL',
-  description:
-    'Plan a trip, explore attractions and save an itinerary. The Blazor interface connects six APIs that handle different parts of a journey.',
+  description: 'Build an itinerary, add stops and save the trip.',
   links: {
-    'View public repository': 'https://github.com/NewWaveOwl/TravelTracker',
-    'Explore interface in Figma':
+    'Open web app':
+      'https://traveltracker-frontend.politebush-89a65c90.canadacentral.azurecontainerapps.io',
+    GitHub: 'https://github.com/NewWaveOwl/TravelTracker',
+    Figma:
       'https://www.figma.com/design/7eOFtBm64Ep9fQXr0TtUSC/TravelTracker?node-id=181-2898',
   },
-  images: ['projects/ArtworkTravel'],
+  images: ['TripPlanner.mp4'],
   number: 4,
-  biome: 'Software Docks',
+  biome: 'Apps',
 };

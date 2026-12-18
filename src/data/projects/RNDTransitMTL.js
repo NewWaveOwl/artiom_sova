@@ -1,18 +1,20 @@
 export default {
-  name: 'RNDTransitMTL',
+  name: 'RND Transit',
   id: '3,1',
   color: '#0076B3',
   accent: '#FFBA00',
   category: 'Montréal discovery',
   stack: 'Kotlin Multiplatform',
   description:
-    'Pick a starting point, travel mode and time budget. RND Transit builds a route to a surprise destination in Greater Montréal and tracks the journey.',
+    'Pick a time limit and a way to travel. The planner suggests a surprise trip around Montréal.',
   links: {
-    'View public repository': 'https://github.com/NewWaveOwl/RNDTransitMTL',
-    'Explore interface in Figma':
+    'Open web app':
+      'https://rndtransit-web-preview-428741401354.northamerica-northeast1.run.app',
+    GitHub: 'https://github.com/NewWaveOwl/RNDTransitMTL',
+    Figma:
       'https://www.figma.com/design/EBOrT92jIVwFv0mB8jeeVY/RndTransit_main?node-id=86-9',
   },
-  images: ['projects/ArtworkRnd'],
+  images: [],
   number: 3,
-  biome: 'Software Docks',
+  biome: 'Apps',
 };

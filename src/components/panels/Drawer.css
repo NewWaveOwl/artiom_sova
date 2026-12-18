@@ -14,62 +14,11 @@ dialog {
 dialog::backdrop {
   background: #112a3640;
 }
-.close {
+dialog .map-control.close {
   position: absolute;
-  right: 14px;
+  right: 12px;
   top: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 12px;
-  z-index: 1;
-}
-dialog:has(article) .close {
-  color: white;
-}
-dialog article {
-  background: #faf8f0;
-  border-left: 4px solid var(--accent);
-  min-height: 100%;
-}
-dialog header {
-  background: var(--color);
-  padding: 24px;
-  color: white;
-  font: 23px var(--heading);
-}
-dialog small {
-  display: block;
-  font: 700 13px 'Noto Sans Variable';
-}
-.artwork {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 190px;
-  position: relative;
-}
-.artwork img {
-  max-width: 48%;
-  max-height: 94%;
-  object-fit: contain;
-}
-.art1 img {
-  width: 38%;
-  image-rendering: pixelated;
-}
-.art1 img:last-child {
-  position: absolute;
-  right: 16%;
-  top: 0;
-}
-.art1 img:first-child {
-  margin-right: -10%;
-}
-.art8 img {
-  max-width: 100%;
-}
-.artwork strong {
-  font: 42px var(--heading);
+  z-index: 5;
 }
 dialog section {
   padding: 28px;
@@ -103,21 +52,6 @@ dialog a:hover,
 .link:hover {
   filter: brightness(1.18);
   text-decoration: underline;
-}
-.index h2 {
-  font-size: 11px;
-  text-transform: uppercase;
-  margin: 20px 0 4px;
-}
-.index .link {
-  width: 100%;
-  text-align: left;
-  margin: 5px 0;
-  padding: 9px;
-}
-.index h1,
-.guide h1 {
-  margin-top: 24px;
 }
 dialog:has(.guide) {
   width: min(100%, 900px);
@@ -165,4 +99,80 @@ dialog:has(.profile) {
 .profile small {
   color: #89d2dc;
   margin: 44px 0 20px;
+}
+dialog,
+dialog:has(.profile) {
+  background: #0c1a26;
+  color: #edf6ff;
+  border: 0;
+}
+dialog::backdrop {
+  background: #04111e99;
+}
+dialog .index {
+  padding: 22px 20px 28px;
+}
+dialog .index h1 {
+  font-weight: 750;
+  margin-bottom: 18px;
+}
+.index h2 {
+  margin: 16px 0 4px;
+}
+.index .link {
+  margin: 3px 0;
+  padding: 2px 10px 2px 5px;
+  border-radius: 7px;
+  background: #142c3d;
+  color: #e8f5ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  width: 100%;
+  text-align: left;
+}
+.index .link span:last-child {
+  margin-left: auto;
+  color: #b0c9d6;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+dialog .war-report {
+  padding: 25px 22px 28px;
+}
+dialog .war-report p {
+  margin: 6px 0;
+  color: #c9deec;
+  font-size: 14px;
+}
+dialog .war-report h2 {
+  font-size: 18px;
+  margin: 16px 0 4px;
+}
+dialog .war-report section {
+  background: #142c3d;
+  margin-top: 10px;
+  padding: 10px 16px;
+}
+dialog .war-report section h2 {
+  color: #e8f5ff;
+  margin: 0;
+}
+dialog .war-report section button {
+  margin: 4px 0 2px;
+  background: #72e6cd;
+  color: #0c1a26;
+}
+@media (max-width: 420px) {
+  .index .link span:last-child {
+    max-width: 36%;
+  }
+  .index .link {
+    font-size: 14px;
+  }
+  .index .link span:last-child {
+    font-size: 11px;
+  }
 }

@@ -51,14 +51,27 @@ export default function Guide({ close }) {
         <small>NEW DAWN　 /　 UNIT ROSTER</small>
         <h1>Unit field guide</h1>
         <p>
-          Select a robot, choose Move, then pick an outlined hex. Stand on a
-          flag to open its vault. Drag or use arrow keys to pan. Zoom with + and
-          −. Vaults opens every project directly.
+          Click a walkable hex to travel there. Double-click or double-tap your
+          active robot to switch units. Both robots reveal troops within three
+          hexes. Glowing rooftops and flags guide you through the fog. Drag to
+          pan, use + and − to zoom, or choose a destination in Atlas. At a flag,
+          choose Unit actions and Open vault. Vaults also opens any project
+          directly.
         </p>
         <p>
-          On this map, Breacher and Protectors take turns at your command.
-          Sunlight previews damage without ending exploration. The full game
-          roster appears below.
+          Watch the sun move as the armies fight. Four turns make a day. Select
+          the army scores to join a side or review your achievements. Attacking
+          or displacing a unit joins its opponent.
+        </p>
+        <p>
+          In combat each robot can move once, then attack or use its ability.
+          Switch to command the other robot. End turn lets both armies act.
+          Resign to explore freely. Only your squad heals beside green towers.
+          Stand one hex away for 10% every two seconds or 25% per combat turn.
+        </p>
+        <p>
+          Defeat the opposing army or destroy its HQ. Victory lasts six seconds
+          before a new battle begins. The full New Dawn roster appears below.
         </p>
         <div>
           {roster.map(([name, skill, rule]) => (

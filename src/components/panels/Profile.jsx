@@ -10,7 +10,6 @@ export default function Profile({ close }) {
       <section className="profile">
         <img ref={ref} src={sprite('Breacher')} alt="Breacher portrait" />
         <div>
-          <small>PLAYER PROFILE</small>
           <h1>Artiom Sova</h1>
         </div>
         <p>

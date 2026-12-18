@@ -8,7 +8,8 @@ const sprites = import.meta.glob('../../assets/game/unit_*.png', {
 });
 export const sprite = (name) =>
   sprites['../../assets/game/unit_' + name.toLowerCase() + '.png'];
-export default function Unit({ name, id, active, select }) {
+export default function Unit({ name, id, active, select, swap, expanded }) {
+  const lastPress = useRef(-Infinity);
   const image = useRef();
   const previous = useRef(id);
   useEffect(() => {
@@ -21,9 +22,26 @@ export default function Unit({ name, id, active, select }) {
       className={'unit ' + (active ? 'active' : '')}
       style={point(id)}
       aria-pressed={active}
-      onClick={() => select(name)}
+      aria-expanded={expanded}
+      title={expanded ? 'Hide actions' : name + ' actions'}
+      onClick={(e) => {
+        const now = e.timeStamp;
+        if (active && now - lastPress.current < 400) {
+          lastPress.current = -Infinity;
+          swap();
+          return;
+        }
+        lastPress.current = active ? now : -Infinity;
+        select(name);
+      }}
     >
-      <img ref={image} src={sprite(name)} alt={name} draggable="false" />
+      <img
+        data-piece={id}
+        ref={image}
+        src={sprite(name)}
+        alt={name}
+        draggable="false"
+      />
     </button>
   );
 }

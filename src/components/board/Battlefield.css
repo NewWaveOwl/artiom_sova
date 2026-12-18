@@ -1,0 +1,309 @@
+.Blue {
+  --faction: #134fc5;
+}
+.Red {
+  --faction: #b52930;
+}
+.visitor {
+  --faction: #ffbd24;
+}
+.unclaimed {
+  --faction: #344945;
+}
+.world {
+  isolation: isolate;
+}
+.viewport .frontier,
+.atlas .frontier {
+  filter: saturate(0.51) contrast(0.88);
+}
+.viewport .terrain {
+  transition: filter 1s;
+  filter: drop-shadow(var(--shadow-x, 0) var(--shadow-y, 7px) 14px #11333b49);
+}
+.reflection {
+  transform: translateX(var(--glint, 0));
+  opacity: var(--light, 0.1);
+  transition:
+    opacity 1s,
+    transform 1s linear;
+}
+.light,
+.light::before,
+.light::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.light {
+  z-index: 1;
+  mix-blend-mode: multiply;
+  background: linear-gradient(100deg, #fff 0%, #ffe6b8 var(--sun-x), #fff 100%);
+}
+.light::before,
+.light::after {
+  content: '';
+  transition: opacity 1s;
+}
+.light::before {
+  background: #122c67;
+  opacity: var(--night, 0);
+}
+.light::after {
+  background: #ff9a55;
+  opacity: var(--glow, 0);
+}
+.viewport .world .unit img,
+.troop img,
+.site img,
+.heal-tower img {
+  filter: drop-shadow(var(--shadow-x, 0) var(--shadow-y, 6px) 4px #0b202990);
+  transition: filter 1s;
+}
+.viewport .world .unit.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 15px;
+  width: 66px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #ffcd45;
+  box-shadow: 0 0 8px #fcbd3c;
+  z-index: -1;
+}
+.site,
+.troop,
+.heal-tower,
+.pilot-effects,
+.waypoint {
+  position: absolute;
+  transition:
+    left 0.34s,
+    top 0.34s;
+}
+.site,
+.heal-tower {
+  width: 0;
+  height: 0;
+}
+.site img,
+.heal-tower img {
+  position: absolute;
+  width: 65px;
+  left: -32px;
+  top: -59px;
+  image-rendering: pixelated;
+}
+.site small,
+.troop b,
+.heal-tower b {
+  position: absolute;
+  white-space: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+  font: bold 12px 'Noto Sans Variable';
+  background: var(--faction);
+  color: #fff;
+  border-radius: 6px;
+  padding: 3px 8px;
+  top: 12px;
+}
+.heal-tower b {
+  background: #007150;
+  font-size: 18px;
+  box-shadow: 0 0 13px 4px #98ff80;
+  top: 3px;
+  line-height: 19px;
+}
+.troop {
+  transition: none;
+  width: 76px;
+  height: 76px;
+  margin: -66px 0 0 -38px;
+  z-index: 2;
+  pointer-events: auto;
+}
+.troop img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.troop::before {
+  content: '';
+  position: absolute;
+  inset: auto 6px -2px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--faction);
+  border: 2px solid #ffffffbb;
+  box-shadow: 0 2px 4px #12234160;
+}
+.troop.hq {
+  width: 96px;
+  height: 96px;
+  margin: -85px 0 0 -48px;
+}
+.troop b {
+  top: 100%;
+}
+.troop.targetable {
+  z-index: 7;
+  background: #eb444d59;
+  outline: 3px solid #ffcc43;
+  border-radius: 14px;
+}
+.troop.targetable:hover,
+.troop.targetable:focus-visible {
+  outline: 5px solid white;
+  background: #ff686891;
+}
+.protected {
+  box-shadow: inset 0 0 18px cyan;
+  border-radius: 40%;
+}
+.pilot-effects {
+  z-index: 4;
+  pointer-events: none;
+}
+.troop meter,
+.pilot-effects meter {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  translate: -50%;
+  width: 66px;
+  height: 12px;
+  --meter: var(--faction, #1d9561);
+}
+.pilot-effects meter {
+  top: -102px;
+}
+meter::-webkit-meter-bar {
+  background: #28343b;
+  border: 1px solid #eee;
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--meter);
+}
+.waypoint {
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #8bdeff;
+  box-shadow: 0 0 0 2px #123f76;
+}
+.float {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  white-space: nowrap;
+  background: #8c2333;
+  color: white;
+  padding: 4px 9px;
+  border-radius: 8px;
+  opacity: 0;
+  animation: float 1.65s ease-out forwards;
+}
+.float.heal {
+  background: #04735e;
+}
+.float.impact {
+  background: #173341;
+}
+.float.destroy:after {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 22px 14px #ff9e16,
+    inset 0 0 14px #fc0;
+}
+@keyframes float {
+  from {
+    transform: translate(-50%, -50px);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -130px);
+    opacity: 0;
+  }
+}
+.viewport > output {
+  z-index: 3;
+}
+.war-report button {
+  color: white;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+.war-report {
+  padding: 64px 28px 38px;
+}
+.war-report section {
+  margin-top: 16px;
+  border-left: 4px solid var(--faction);
+  background: white;
+  border-radius: 9px;
+  padding: 15px 20px;
+}
+.war-report button {
+  background: var(--faction);
+}
+.war-report h1,
+.war-report h2 {
+  font-family: var(--heading);
+  margin: 12px 0;
+}
+.war-report section h2 {
+  color: var(--faction);
+  margin-top: 0;
+}
+.war-report p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.viewport.won {
+  background: radial-gradient(ellipse at center, #fff9d4, var(--faction));
+}
+.won .light {
+  background: var(--faction);
+  opacity: 0.22;
+}
+.map .pin,
+.tower-dot {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  border-radius: 50%;
+  background: var(--faction);
+  border: 1px solid white;
+  width: 11px;
+  height: 11px;
+}
+.tower-dot {
+  background: #007150;
+  color: white;
+  font: bold 14px/16px sans-serif;
+  width: 18px;
+  height: 18px;
+  text-align: center;
+}
+.viewport .world {
+  z-index: 0;
+}
+.viewport .troop img {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    display: none;
+  }
+}

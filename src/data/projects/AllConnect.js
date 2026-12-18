@@ -3,15 +3,14 @@ export default {
   id: '6,2',
   color: '#75485E',
   accent: '#51A3A3',
-  category: 'ConnectAllSpeakers',
+  category: 'Spatial audio',
   stack: 'Kotlin / Compose / WASAPI',
   description:
-    'Arrange speakers in a virtual room and play local audio through selected Windows outputs. Adjust delay and EQ for each speaker.',
+    'Position speakers in a virtual room and adjust the delay and EQ for each output.',
   links: {
-    'View public repository':
-      'https://github.com/NewWaveOwl/ConnectAllSpeakers',
+    GitHub: 'https://github.com/NewWaveOwl/ConnectAllSpeakers',
   },
-  images: ['projects/ArtworkSpeaker'],
+  images: ['SpeakerLayout.png', 'SpeakerCalibration.png'],
   number: 5,
-  biome: 'Software Docks',
+  biome: 'Apps',
 };

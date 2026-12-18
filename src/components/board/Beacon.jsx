@@ -5,11 +5,11 @@ const rings = import.meta.glob('../../assets/game/BeaconBase*.svg', {
   eager: true,
   import: 'default',
 });
-export default function Beacon({ vault, occupied }) {
+export default function Beacon({ vault, occupied, veiled }) {
   const { id, name, color, accent, number } = vault;
-  const ring = [0, 1, 2, 3, 4, 5, 5, 6, 7][number - 1];
+  const ring = [0, 1, 2, 3, 4, 5, 5, 6, 7, 3][number - 1];
   return (
-    <div className="beacon" style={point(id)}>
+    <div className={veiled ? 'beacon veiled' : 'beacon'} style={point(id)}>
       {!occupied && (
         <>
           <img

@@ -3,81 +3,36 @@
   z-index: 5;
   transform: scale(var(--inverse));
   pointer-events: none;
-  font: bold 12px 'Noto Sans Variable';
+  transition:
+    left 0.32s,
+    top 0.32s;
 }
-.anchor button {
-  pointer-events: auto;
-}
-.toggle,
-.orbit span {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 30px;
-  background: #102128f2;
-  color: #f2faf6;
-  white-space: nowrap;
-}
-.toggle {
-  padding: 6px 15px;
-  top: 25px;
-  background: var(--blue);
-  border: 1px solid #b0d2d7;
-}
+
 .orbit {
   position: absolute;
-  bottom: calc(112px * var(--zoom, 1));
+  bottom: calc(90px * var(--zoom));
   display: flex;
-  gap: 28px;
+  gap: clamp(4px, 2vw, 14px);
   transform: translateX(-50%);
-  height: 88px;
+  height: 78px;
   align-items: flex-start;
-}
-.orbit button {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #173341;
-  box-shadow: 0 3px 9px #10212866;
 }
 .orbit button:first-child,
 .orbit button:last-child {
-  margin-top: 42px;
+  margin-top: 32px;
 }
-.orbit button[data-action='Move'] {
-  background: var(--blue);
-}
-.orbit button[data-action='Displace'] {
-  background: #7038ad;
-}
-.orbit button[data-action='Shield'] {
-  background: #006962;
-}
-.orbit button[data-action='Open vault'] {
-  background: #925302;
-}
-.orbit button:is(:hover, :focus-visible) span {
-  background: #102128;
-  color: #ffe28d;
-}
-.orbit button:hover {
-  box-shadow: 0 0 0 3px #ffcc63;
-}
-.orbit img {
-  width: 24px;
-  filter: brightness(0) invert(1);
-  vertical-align: middle;
-}
-.orbit span {
-  top: 48px;
-  min-width: 70px;
-  padding: 3px 7px;
-}
-@media (max-height: 520px) {
+@media (max-height: 540px) {
   .orbit {
-    bottom: 72px;
-    scale: 0.83;
-    transform-origin: left bottom;
+    bottom: 74px;
+  }
+}
+@media (max-height: 390px) {
+  .orbit {
+    bottom: 64px;
+    height: 65px;
+  }
+  .orbit button:first-child,
+  .orbit button:last-child {
+    margin-top: 19px;
   }
 }

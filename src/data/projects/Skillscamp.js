@@ -1,14 +1,13 @@
 export default {
-  name: 'Skills camp',
+  name: 'Skills',
   id: '-5,1',
   color: '#2330D1',
   accent: '#89D2DC',
   category: 'Artiom Sova',
   stack: 'Computer science / John Abbott College',
-  description:
-    'I work with C#, JavaScript, TypeScript and Python. My projects bring together React interfaces, Godot game systems, WPF applications, SQL and illustration.',
+  description: 'Explore the projects where I put these skills to work.',
   links: {},
-  images: ['game/unit_breacher'],
+  images: [],
   number: 9,
-  biome: 'Personal Grove',
+  biome: 'About',
 };

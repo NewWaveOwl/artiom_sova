@@ -1,18 +1,15 @@
-import owl from '../../assets/game/owl-placeholder.svg?url';
+import owl from '../../assets/game/ControlsOwlSignature.svg?url';
+import terrain from '../../assets/game/ArtworkMap2.png?url';
 import './Loading.css';
 
-export default function Loading({ deploying }) {
+export default function Loading({ enter }) {
   return (
-    <section className="loading" role="status">
-      <header>
-        New Dawn <small>GLACIER RELAY</small>
-      </header>
-      <div className="pulse">
-        <img width="144" src={owl} alt="" />
-      </div>
+    <section className="landing" style={{ '--cover': 'url(' + terrain + ')' }}>
+      <img src={owl} alt="" />
       <h1>Artiom Sova</h1>
-      {deploying ? 'Deploying Breacher' : 'Loading terrain'}
-      <div className="progress" />
+      <button onClick={enter} aria-label="Press SPACE to enter the portfolio">
+        Press <kbd>SPACE</kbd>
+      </button>
     </section>
   );
 }

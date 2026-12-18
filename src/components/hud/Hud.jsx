@@ -1,50 +1,45 @@
-import { sprite } from '../board/Unit';
-import owl from '../../assets/game/ControlsOwlSignature.svg?url';
+import Control from './Control';
 import './Hud.css';
-const icons = import.meta.glob('../../assets/game/ControlsDark*.svg', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-});
-export default function Hud({ selected, setPanel, location, vault }) {
-  const profile = () => setPanel('Profile');
+export default function Hud({ setPanel, camera, recenter }) {
   return (
     <>
-      <button className="glass signature" onClick={profile}>
-        <img src={owl} alt="" />
-        <span>Artiom Sova</span>
-      </button>
-      <nav>
-        {['Vaults', 'Guide', 'Atlas'].map((label) => (
-          <button key={label} className="glass" onClick={() => setPanel(label)}>
-            <img
-              alt=""
-              src={
-                icons[
-                  '../../assets/game/ControlsDark' +
-                    (label === 'Vaults' ? 'Vault' : label) +
-                    '.svg'
-                ]
-              }
-            />
-            {label}
-          </button>
-        ))}
+      <Control
+        icon="owl"
+        label="About Artiom Sova"
+        className="identity"
+        onClick={() => setPanel('Profile')}
+      />
+      <nav className="map-tools" aria-label="Portfolio">
+        <Control
+          icon="folder"
+          label="Vaults"
+          onClick={() => setPanel('Vaults')}
+        />
+        <Control icon="map" label="Atlas" onClick={() => setPanel('Atlas')} />
+        <Control
+          icon="trophy"
+          label="Battle report and achievements"
+          onClick={() => setPanel('Battle')}
+        />
       </nav>
-      <button
-        className="glass status"
-        aria-label="Player profile"
-        onClick={profile}
-      >
-        <img alt="" src={sprite(selected)} />
-        <span>
-          <small>Active robot</small>
-          {selected}
-        </span>
-      </button>
-      <div className="glass location">
-        <small>{vault?.biome || 'Field station'}</small>
-        {vault?.name || location}
+      <div className="map-camera" role="group" aria-label="Map controls">
+        <Control
+          icon="plus"
+          label="Zoom in"
+          disabled={camera.atMax}
+          onClick={() => camera.zoom(1.18)}
+        />
+        <Control
+          icon="minus"
+          label="Zoom out"
+          disabled={camera.atMin}
+          onClick={() => camera.zoom(1 / 1.18)}
+        />
+        <Control
+          icon="gps-2"
+          label="Recenter on active robot"
+          onClick={recenter}
+        />
       </div>
     </>
   );

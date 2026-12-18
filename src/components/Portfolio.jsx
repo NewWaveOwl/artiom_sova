@@ -4,25 +4,21 @@ import HexBoard from './board/HexBoard';
 import '../styles/global.css';
 
 export default function Portfolio() {
-  const [phase, setPhase] = useState(0);
+  const [entered, setEntered] = useState(false);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setPhase(2);
-      return;
+    if (entered) return;
+    function key(e) {
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        setEntered(true);
+      }
     }
-    const deploy = setTimeout(() => setPhase(1), 950);
-    const land = setTimeout(() => setPhase(2), 1650);
-    return () => {
-      clearTimeout(deploy);
-      clearTimeout(land);
-    };
-  }, []);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [entered]);
   return (
     <main aria-label="Artiom Sova portfolio">
-      <div hidden={phase < 2}>
-        <HexBoard />
-      </div>
-      {phase < 2 && <Loading deploying={phase === 1} />}
+      {entered ? <HexBoard /> : <Loading enter={() => setEntered(true)} />}
     </main>
   );
 }
