@@ -1,6 +1,7 @@
 .motion-preview {
-  background: #0c1a26;
-  color: white;
+  background: var(--paper);
+  color: var(--ink);
+  --focus: var(--blue);
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -25,20 +26,20 @@
 .motion-header a {
   font: 700 17px var(--heading);
   text-decoration: none;
-  color: #b8d7ee;
+  color: var(--blue);
 }
 .motion-preview :is(.motion-header, .motion-controls) button {
   padding: 10px 15px;
   font-size: 14px;
   border-radius: 8px;
   font-weight: 650;
-  background: #1b3347;
+  background: var(--surface);
 }
 .motion-preview
   :is(.motion-header, .motion-controls)
   button:is(:hover, [aria-pressed='true']) {
-  color: #72e6cd;
-  background: #153e42;
+  color: white;
+  background: var(--blue);
 }
 .motion-preview button b {
   font-family: monospace;
@@ -55,28 +56,14 @@
 .motion-field .world {
   top: 61%;
 }
-.motion-field .terrain {
-  filter: brightness(0.78);
-}
-.motion-field .world:after {
-  content: '';
-  position: absolute;
-  inset: -100vh -100vw;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 56vw 66vh at center,
-    transparent 20%,
-    #05162992 85%,
-    #071725cd
-  );
-}
+
 .motion-controls {
   padding: 20px 12px;
   gap: 24px;
 }
 .motion-controls .motion-replay .play-again {
-  background: #72e6cd;
-  color: #0c1a26;
+  background: var(--blue);
+  color: white;
 }
 @media (max-width: 680px) {
   .motion-header {
@@ -164,11 +151,11 @@
 .swatches h2 {
   font: 650 19px var(--heading);
   margin: 0;
-  color: var(--icon-fill);
+  color: var(--ink);
 }
 .swatches small {
   display: block;
-  color: #a9c6d7;
+  color: var(--muted);
   margin: 3px 0 14px;
   font: 14px monospace;
 }
@@ -187,15 +174,17 @@
   top: 6px;
   font-size: 13px;
   font-weight: 700;
-  text-shadow: 0 1px 3px #02121e;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1px 4px;
 }
 .sample.Terrain {
   background: url('../assets/game/ArtworkMap2.png') center/680px auto;
 }
 .sample.Fog {
-  background: #1d3746 url('../assets/game/smoke_09.png') center/cover;
-  background-blend-mode: soft-light;
+  background: var(--paper) url('../assets/game/smoke_09.png') center/cover;
+  background-blend-mode: screen;
 }
 .sample.Drawer {
-  background: #0c1a26;
+  background: var(--surface);
 }

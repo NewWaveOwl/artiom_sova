@@ -19,12 +19,11 @@ dialog:has(.project-3) {
 dialog .project {
   padding: clamp(18px, 3.3vw, 30px);
   min-height: 100%;
-  background: #0c1a26;
-  color: #f3f8f4;
+
   border: 0;
 }
 .project h1 {
-  font-weight: 750;
+  font-weight: 550;
   margin: 9px 42px 1px 0;
   font-size: clamp(24px, 5vw, 34px);
 }
@@ -34,17 +33,17 @@ dialog .project {
   font: 700 12px/1.5 monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #72e6cd;
+  color: var(--blue);
 }
 .project .stack {
   font-size: 14px;
-  color: #b5c8d6;
+  color: var(--muted);
 }
 .project p {
   margin: 12px 0 16px;
   line-height: 1.48;
   font-size: 15px;
-  color: #e0ebf2;
+  color: var(--ink);
 }
 .project .sources {
   display: flex;
@@ -56,8 +55,8 @@ dialog .project {
 .project .sources a,
 .project .sources button,
 .project .skills button {
-  background: #1a3345;
-  color: #f5fbff;
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   gap: 9px;
   align-items: center;
@@ -67,15 +66,15 @@ dialog .project {
   border-radius: 7px;
 }
 .project .sources a:first-child {
-  background: #72e6cd;
-  color: #0c1a26;
+  background: var(--blue);
+  color: white;
 }
-.sources a:not(:first-child) .glyph-small img {
+.sources a:first-child .glyph-small img {
   filter: brightness(0) invert(1);
 }
 .project .sources button {
   background: transparent;
-  color: #72e6cd;
+  color: var(--blue);
   margin-left: auto;
 }
 .project .skills {
@@ -87,12 +86,10 @@ dialog .project {
   text-align: right;
 }
 .project .skills b {
-  color: #72e6cd;
+  color: var(--blue);
   text-align: left;
 }
-.project button:not(.map-control):enabled:hover {
-  filter: brightness(1.2);
-}
+
 .gallery {
   margin: 0;
 }
@@ -100,7 +97,7 @@ dialog .project {
   position: relative;
   height: min(47dvh, 410px);
   overflow: hidden;
-  background: #06121b;
+  background: var(--surface);
   border-radius: 9px;
 }
 .media-slot .picture,
@@ -148,7 +145,7 @@ dialog .project {
 .gallery .caption {
   flex: 1;
   font-size: 13px;
-  color: #deebf5;
+  color: var(--muted);
   text-align: center;
   max-width: 480px;
   text-wrap: balance;
@@ -163,7 +160,7 @@ dialog.viewer {
   height: 100dvh;
   transform-origin: top left;
   margin: 0;
-  background: #06121b;
+  background: var(--surface);
   overflow: hidden;
 }
 .viewer .gallery {

@@ -1,26 +1,55 @@
-import { useRef, useEffect } from 'react';
-import Drawer from './Drawer';
-import { sprite } from '../board/Unit';
+import { useRef, useLayoutEffect } from 'react';
+import Control from '../hud/Control';
 import { animatePortrait } from '../../motion/animatePortrait';
+import './Profile.css';
+
 export default function Profile({ close }) {
-  const ref = useRef();
-  useEffect(() => animatePortrait(ref.current), []);
+  const dialog = useRef(null),
+    motion = useRef(null);
+  useLayoutEffect(() => {
+    const panel = dialog.current;
+    panel.showModal();
+    motion.current = animatePortrait(panel);
+    return () => {
+      motion.current?.revert();
+      panel.close();
+    };
+  }, []);
+  function dismiss() {
+    const tl = motion.current;
+    if (!tl?.time()) return close();
+    tl.eventCallback('onReverseComplete', close).timeScale(2.2).reverse();
+  }
   return (
-    <Drawer title="Artiom Sova" close={close}>
-      <section className="profile">
-        <img ref={ref} src={sprite('Breacher')} alt="Breacher portrait" />
-        <div>
-          <h1>Artiom Sova</h1>
+    <dialog
+      ref={dialog}
+      className="profile"
+      aria-labelledby="profile-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+      onClick={(e) => {
+        if (e.target === dialog.current) dismiss();
+      }}
+    >
+      <header>
+        <Control icon="owl" label="Collapse profile" onClick={dismiss} />
+        <div className="profile-name">
+          <h1 id="profile-title">Artiom Sova</h1>
+          <Control icon="close" label="Close profile" onClick={dismiss} />
         </div>
+      </header>
+      <section className="profile-copy">
         <p>
           I study computer science at John Abbott College. I build React and C#
           applications, make strategy games and design visual identities.
         </p>
         <p>
-          At JAC Hacks 2026, I co-organized an event for over 120 participants
-          and created logos, posters and stickers.
+          I co-organized JAC Hacks 2026 for over 120 participants and designed
+          the event’s logos, posters and stickers.
         </p>
       </section>
-    </Drawer>
+    </dialog>
   );
 }

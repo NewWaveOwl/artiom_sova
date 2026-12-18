@@ -8,7 +8,7 @@ Use Node.js 24.19 or later and npm. Run `npm ci` and `npm run dev`, then open th
 
 ## Portfolio controls
 
-Press **Space** or tap the entry button. On your first visit, click the glowing robot to reveal the map. Click the robot to toggle its actions or double-click to switch robots. Choose **Move** and select a reachable hex. With the keyboard, use the arrow keys to move focus, Enter to confirm and Escape to return to your robot. Drag to pan, scroll to zoom and use **Recenter** to return to your robot. **Atlas** shows explored terrain and lets you reopen visited vaults.
+Press **Space** or tap the entry button. On your first visit, tap the robot in the fog to reveal the map. Select the owl in the top left to open the biography. Click the robot to toggle its actions or double-click to switch robots. Choose **Move** and select a reachable hex. With the keyboard, use the arrow keys to move focus, Enter to confirm and Escape to return to your robot. Drag to pan, scroll to zoom and use **Recenter** to return to your robot. **Atlas** shows explored terrain and lets you reopen visited vaults.
 
 Choose **Open vault** at a flag or use **Vaults** to browse all ten entries. To play **TONKK**, choose **Play** and use WASD or the on-screen arrows to move or fire. Press F to switch modes, P to pause and Escape to return to the game menu.
 
@@ -61,7 +61,7 @@ The owl is a temporary vector mark. The terrain uses original New Dawn sprites. 
 
 Click a marked tile to move there. **Open tile** brings its project drawer in from the right. **Keep moving** follows the concept’s seven-stop route. The third scripted turn previews a Hawk recon ability. The portrait expands into the biography. **Project index** offers direct access to every drawer. Each concept is a desktop interaction prototype with a finite set of turns.
 
-The portfolio shell uses MuseoModerno and Noto Sans from the existing [Design code porfolio online group](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=55-2648). The game art comes from New Dawn. The portrait uses the Breacher unit as an avatar.
+The portfolio shell uses MuseoModerno and Noto Sans from the existing [Design code porfolio online group](https://www.figma.com/design/WXOpEnnAJmpNLTRKAmWuk4/emailer?node-id=55-2648). The game art comes from New Dawn. The Owl loading design supplies the pale background, dark teal type and cobalt accents. TONKK keeps the original black console playfield.
 
 ## Project colors
 
@@ -87,7 +87,7 @@ src/
   pages/
     index.astro                 Static HTML entry and document metadata
   config/
-    animation.js                Anime.js and GSAP imports
+    animation.js                GSAP import
                                 (boardConfig.js, motionPreferences.js)
   actions/                      (moveUnit.js, advanceTurn.js, resolveAbility.js)
   components/
@@ -108,7 +108,7 @@ src/
     art/                        Original artwork selected for the gallery
 ```
 
-Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. The React board supports keyboard and pointer movement. GSAP animates drawers and unit steps. Anime.js animates the portrait. Reduced motion skips these transitions.
+Keep each component, action, animation and project record in its own file. Place component-specific CSS beside the component. The React board supports keyboard and pointer movement. GSAP animates drawers, unit steps and the owl profile. Reduced motion skips these transitions.
 
 ## Assignment handoff
 

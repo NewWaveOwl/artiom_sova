@@ -1,6 +1,3 @@
-.viewport {
-  --edge: clamp(10px, 1.6vw, 22px);
-}
 .viewport > .identity,
 .map-tools,
 .map-camera,

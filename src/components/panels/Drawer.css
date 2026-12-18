@@ -1,5 +1,8 @@
 dialog {
   margin: 0 0 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+  --focus: var(--blue);
   border: 0;
   padding: 0;
 
@@ -34,7 +37,7 @@ dialog a,
 .link {
   display: block;
   text-decoration: none;
-  background: var(--color, #234149);
+  background: var(--blue);
   color: white;
   font-weight: 700;
   border-radius: 6px;
@@ -43,47 +46,16 @@ dialog a,
 }
 dialog a:hover,
 .link:hover {
-  filter: brightness(1.18);
   text-decoration: underline;
 }
-dialog:has(.profile) {
-  margin: auto auto auto 3vw;
-  border-radius: 16px;
-
-  height: auto;
-  max-width: 94%;
-}
-.profile img {
-  float: left;
-  width: 38%;
-  margin: 10px 10% 40px 0;
-  image-rendering: pixelated;
-}
-.profile h1 {
-  font-size: clamp(28px, 8vw, 54px);
-}
-.profile p {
-  clear: both;
-  font-size: 19px;
-}
-.profile small {
-  color: #89d2dc;
-  margin: 44px 0 20px;
-}
-dialog,
-dialog:has(.profile) {
-  background: #0c1a26;
-  color: #edf6ff;
-  border: 0;
-}
 dialog::backdrop {
-  background: #04111e99;
+  background: rgb(18 44 53 / 0.26);
 }
 dialog .index {
   padding: 22px 20px 28px;
 }
 dialog .index h1 {
-  font-weight: 750;
+  font-weight: 550;
   margin-bottom: 18px;
 }
 .index h2 {
@@ -93,8 +65,8 @@ dialog .index h1 {
   margin: 3px 0;
   padding: 2px 10px 2px 5px;
   border-radius: 7px;
-  background: #142c3d;
-  color: #e8f5ff;
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -104,7 +76,7 @@ dialog .index h1 {
 }
 .index .link span:last-child {
   margin-left: auto;
-  color: #b0c9d6;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
   text-align: right;
@@ -114,7 +86,7 @@ dialog .war-report {
 }
 dialog .war-report p {
   margin: 6px 0;
-  color: #c9deec;
+  color: var(--muted);
   font-size: 14px;
 }
 dialog .war-report h2 {
@@ -122,12 +94,12 @@ dialog .war-report h2 {
   margin: 16px 0 4px;
 }
 dialog .war-report section {
-  background: #142c3d;
+  background: var(--surface);
   margin-top: 10px;
   padding: 10px 16px;
 }
 dialog .war-report section h2 {
-  color: #e8f5ff;
+  color: var(--faction);
   margin: 0;
 }
 dialog .war-report section button {
@@ -158,18 +130,15 @@ dialog .close-slot .close {
 dialog :is(.project, .war-report, .index) h1 {
   padding-right: 40px;
 }
-dialog .profile h1 {
-  padding-right: 32px;
-}
+
 dialog .war-report section button,
-.run-menu button,
 .project .sources .all-vaults {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 0 12px 0 0;
   background: transparent;
-  color: #e5f9fa;
+  color: var(--ink);
 }
 dialog .war-report section.Blue button {
   --icon-fill: #b4ddff;

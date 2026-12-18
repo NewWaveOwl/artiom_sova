@@ -1,7 +1,6 @@
 .terrain {
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 12px 16px #17334145);
 }
 .world .terrain {
   position: absolute;

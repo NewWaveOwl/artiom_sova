@@ -7,8 +7,9 @@
   overflow: clip;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
-  color: #f1f8f7;
-  background: radial-gradient(ellipse at center, #274651, #10222f 78%);
+  color: var(--ink);
+  --focus: var(--blue);
+  background: var(--paper);
   padding: clamp(14px, 3vw, 36px);
 }
 .atlas header {
@@ -18,7 +19,7 @@
 }
 .atlas h1 {
   margin: 0;
-  font: 650 clamp(25px, 3vw, 40px)/1 var(--heading);
+  font: 500 clamp(25px, 3vw, 40px)/1 var(--heading);
   letter-spacing: -0.04em;
 }
 .chart {
@@ -41,14 +42,11 @@
   font: 700 clamp(11px, 2.1cqw, 14px) 'Noto Sans Variable';
   width: clamp(22px, 4cqw, 36px);
   aspect-ratio: 1;
-  box-shadow: 0 3px 8px #0b1c2a99;
 }
 
 .map .visitor {
   z-index: 1;
-  box-shadow:
-    0 0 0 3px #192d38,
-    0 0 8px 4px #ffdf72;
+  outline: 3px solid var(--ink);
 }
 .map .atlas-vault {
   z-index: 2;
@@ -87,12 +85,12 @@
 }
 
 .atlas h2 span {
-  color: #82eaca;
+  color: var(--blue);
   margin-left: 4px;
 }
 .atlas footer p {
   margin: 5px 0;
-  color: #c7dade;
+  color: var(--muted);
   font-size: 14px;
 }
 .visited-list {
@@ -108,7 +106,7 @@
   padding: 3px;
 }
 .visited-list button {
-  background: #213944;
+  background: var(--surface);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -118,7 +116,7 @@
   font-size: 14px;
 }
 .visited-list button:hover {
-  background: #335062;
+  background: white;
 }
 @media (max-height: 510px) {
   .atlas {

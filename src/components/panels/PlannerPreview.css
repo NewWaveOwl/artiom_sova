@@ -13,27 +13,25 @@
   border-radius: 6px;
   font-size: 14px;
   font-weight: 650;
-  color: #c7d6e3;
-  background: #20384b;
+  color: var(--ink);
+  background: var(--surface);
 }
 .planner-tools button[aria-pressed='true'],
 .planner-tools button:hover {
-  color: #71ebd0;
-  background: #173e44;
+  color: white;
+  background: var(--blue);
 }
 .planner-tools input {
   min-width: 40px;
   flex: 1;
-  accent-color: #72e6cd;
+  accent-color: var(--blue);
   cursor: ew-resize;
 }
 .planner-stage {
   position: relative;
   overflow: hidden;
   height: clamp(310px, 52dvh, 520px);
-  background:
-    radial-gradient(#416174 1px, transparent 1px) center/17px 17px,
-    #102432;
+  background: #cbded9;
   border-radius: 10px;
   margin-top: 10px;
 }
@@ -43,13 +41,13 @@
   top: 50%;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 0 0 5px #436174;
+
   pointer-events: none;
 }
 .preview-note,
 .preview-note a {
   font: 12px/1.4 'Noto Sans Variable';
-  color: #aec7d4;
+  color: var(--muted);
   background: none;
   padding: 0;
   margin: 5px 0 0;

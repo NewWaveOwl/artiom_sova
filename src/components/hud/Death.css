@@ -27,12 +27,11 @@
   animation: last-hit 0.21s 0.31s both;
 }
 .death-screen kbd {
-  color: #0c1a26;
+  color: var(--ink);
   background: #ffda87;
   border-radius: 6px;
   padding: 11px 16px;
   letter-spacing: 0.12em;
-  box-shadow: 0 4px #b08044;
   font-weight: 700;
 }
 .death-screen button:focus-visible {

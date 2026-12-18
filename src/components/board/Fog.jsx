@@ -70,8 +70,8 @@ function Fog({ explored }) {
       <g mask={url('clear')}>
         <rect
           {...bounds}
-          fill="#1d3746"
-          opacity={explored.size ? '.91' : '1'}
+          fill="var(--paper)"
+          opacity={explored.size ? '.94' : '1'}
         />
         <rect
           className="cloud"
@@ -80,7 +80,7 @@ function Fog({ explored }) {
           width="3000"
           height="2060"
           fill={url('cloud')}
-          opacity=".32"
+          opacity=".75"
         />
         <rect
           className="mist"
@@ -89,7 +89,7 @@ function Fog({ explored }) {
           width="3000"
           height="2060"
           fill={url('mist')}
-          opacity=".22"
+          opacity=".6"
         />
       </g>
     </svg>

@@ -6,6 +6,7 @@ export default function Hud({ setPanel, camera, recenter }) {
       <Control
         icon="owl"
         label="About Artiom Sova"
+        aria-haspopup="dialog"
         className="identity"
         onClick={() => setPanel('Profile')}
       />

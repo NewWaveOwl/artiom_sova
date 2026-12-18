@@ -1,0 +1,63 @@
+dialog.profile {
+  position: fixed;
+  inset: var(--edge) auto auto var(--edge);
+  margin: 0;
+  width: min(420px, calc(100vw - 2 * var(--edge)));
+  height: auto;
+  max-height: calc(100dvh - 2 * var(--edge));
+  background: transparent;
+  overflow: visible;
+}
+dialog.profile::backdrop {
+  background: rgb(18 44 53 / 0.13);
+}
+.profile header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+}
+.profile-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  margin-left: -23px;
+  padding-left: 34px;
+  background: var(--paper);
+  height: 46px;
+  border-radius: 0 6px 0 0;
+}
+.profile header > .map-control {
+  z-index: 1;
+}
+.profile h1 {
+  font: 500 clamp(20px, 5vw, 25px)/1.2 var(--heading);
+  margin: 0;
+}
+.profile .map-control:focus-visible {
+  outline-offset: -3px;
+}
+.profile-copy {
+  margin-left: 23px;
+  max-height: calc(100dvh - 2 * var(--edge) - 46px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 0 0 6px 6px;
+  padding: clamp(16px, 4vw, 24px);
+  font-size: clamp(15px, 2.4vw, 17px);
+  line-height: 1.55;
+}
+.profile-copy p {
+  margin: 0;
+}
+.profile-copy p + p {
+  margin-top: 1em;
+}
+@media (max-width: 480px) {
+  .profile-copy {
+    margin-left: 0;
+  }
+}

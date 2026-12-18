@@ -2,10 +2,15 @@
 @import '@fontsource-variable/noto-sans';
 :root {
   --heading: 'MuseoModerno Variable', sans-serif;
-  --ink: #112a36;
-  --blue: #2330d1;
+  /* Unit Orbit / Owl */
+  --paper: #ddeae6;
+  --surface: #f6faf8;
+  --ink: #122c35;
+  --muted: #456471;
+  --blue: #232ed1;
+  --edge: clamp(10px, 1.6vw, 22px);
   color: var(--ink);
-  background: #c7dcd8;
+  background: var(--paper);
   font:
     16px 'Noto Sans Variable',
     sans-serif;
@@ -29,10 +34,7 @@ button {
   padding: 0;
   background: none;
 }
-:focus-visible {
-  outline: 3px solid #ffba00;
-  outline-offset: 3px;
-}
+
 main {
   position: fixed;
   inset: 0;
@@ -60,7 +62,8 @@ main {
     :hover,
     :focus-visible
   ) {
-  filter: brightness(1.14);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 :where(dialog, .motion-preview, .visited-list)
   :is(button:not(.map-control, .picture, .unit):enabled, a):active {
@@ -68,6 +71,6 @@ main {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #ffba00;
+  outline: 3px solid var(--focus, #ffba00);
   outline-offset: 2px;
 }

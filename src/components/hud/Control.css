@@ -15,7 +15,7 @@
   position: relative;
   isolation: isolate;
   pointer-events: none;
-  background: #0c1a26;
+  background: var(--ink);
   clip-path: polygon(
     12px 3px,
     12px 6px,
@@ -205,7 +205,4 @@
 
 .glyph::after {
   transition: background-color 0.14s;
-}
-.glyph-small.glyph-check img {
-  filter: brightness(0) invert(1);
 }
