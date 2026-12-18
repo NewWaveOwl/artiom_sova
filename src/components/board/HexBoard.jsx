@@ -1,3 +1,5 @@
+import MoveTiles from './MoveTiles';
+import { exit } from '../../motion/exit';
 import Death from '../hud/Death';
 import { restore, saveExploration } from '../../actions/exploration';
 import { useState, useEffect, useReducer, useRef } from 'react';
@@ -87,6 +89,35 @@ export default function HexBoard() {
     () => saveExploration(game),
     [game.explored.size, game.visited.size],
   );
+  useEffect(() => {
+    if (!game.message) return;
+    const timer = setTimeout(
+      () => send({ type: 'dismissNotice', id: game.notice }),
+      3500,
+    );
+    return () => clearTimeout(timer);
+  }, [game.notice, game.message]);
+  function focusRobot() {
+    world.current
+      ?.querySelector('.unit.active')
+      ?.focus({ preventScroll: true });
+  }
+  const previousPanel = useRef(null);
+  useEffect(() => {
+    if (!panel && !game.dead && !sleeping) {
+      if (previousPanel.current === 'Battle' && side) focusRobot();
+      else if (previousPanel.current === 'Atlas' && !preview)
+        document
+          .querySelector('.map-tools [aria-label="Atlas"]')
+          ?.focus({ preventScroll: true });
+      else if (preview)
+        document
+          .querySelector('.map-actions button')
+          ?.focus({ preventScroll: true });
+      else if (document.activeElement === document.body) focusRobot();
+    }
+    previousPanel.current = panel;
+  }, [panel, game.dead, sleeping]);
   const walking = game.path.length > 0;
   const paused = sleeping || !!panel || hidden || game.dead;
   function respawn() {
@@ -140,10 +171,8 @@ export default function HexBoard() {
         ?.focus({ preventScroll: true });
     if (aiming)
       document.querySelector('.targetable')?.focus({ preventScroll: true });
-    if (mode === 'move')
-      document.querySelector('.hex')?.focus({ preventScroll: true });
   }, [mode, selected]);
-  // Remove completed effects so returning from Atlas cannot replay old shots.
+  // Expire only the batch that existed when the timer began.
   const oldest = game.effects[0]?.id;
   useEffect(() => {
     if (!oldest) return;
@@ -195,6 +224,8 @@ export default function HexBoard() {
     send({ type: 'move', at });
   }
   function cancel() {
+    focusRobot();
+    camera.center(tile);
     setMode('idle');
     send({ type: 'cancel' });
   }
@@ -231,19 +262,19 @@ export default function HexBoard() {
             className="power-on"
             aria-label="Power on Breacher"
             title="Power on Breacher"
-            onClick={activate}
+            autoFocus
+            onClick={(e) => exit(e.currentTarget, activate)}
           >
             <img src={sprite('Breacher')} alt="Breacher" draggable="false" />
+            <span>Tap to activate</span>
           </button>
         </div>
       </section>
     );
-  if (panel === 'Atlas')
-    return <Atlas game={game} close={close} focus={focus} open={setPanel} />;
   return (
     <>
       <section
-        inert={game.dead}
+        inert={game.dead || panel === 'Atlas'}
         className={
           'viewport ' +
           (winner ? 'won ' + winner : side ? 'combat-mode' : 'exploring')
@@ -267,6 +298,7 @@ export default function HexBoard() {
           {vaults.map((v) => (
             <Beacon
               key={v.id}
+              view={camera.style.transform}
               vault={v}
               veiled={!inSight(game, v.id)}
               occupied={game.pilots.some((p) => p.at === v.id)}
@@ -281,17 +313,16 @@ export default function HexBoard() {
           {game.path.map((id) => (
             <i key={id} className="waypoint" style={point(id)} />
           ))}
-          {allowed
-            .sort((a, b) => distance(a, tile) - distance(b, tile))
-            .map((id) => (
-              <button
-                className={inSight(game, id) ? 'hex' : 'hex distant'}
-                key={id}
-                style={point(id)}
-                aria-label={'Move to ' + id}
-                onClick={() => move(id)}
-              />
-            ))}
+          {mode === 'move' && (
+            <MoveTiles
+              game={game}
+              allowed={allowed.sort(
+                (a, b) => distance(a, tile) - distance(b, tile),
+              )}
+              center={camera.center}
+              move={move}
+            />
+          )}
           {game.pilots.map((u) => (
             <Unit
               key={u.id}
@@ -338,10 +369,12 @@ export default function HexBoard() {
                 <Control
                   icon="flag"
                   label="Resign"
-                  onClick={() => {
-                    cancel();
-                    send({ type: 'resign' });
-                  }}
+                  onClick={(e) =>
+                    exit(e.currentTarget.parentElement, () => {
+                      cancel();
+                      send({ type: 'resign' });
+                    })
+                  }
                 />
               </div>
             )}
@@ -372,6 +405,9 @@ export default function HexBoard() {
         )}
         <Award game={game} />
       </section>
+      {panel === 'Atlas' && (
+        <Atlas game={game} close={close} focus={focus} open={setPanel} />
+      )}
       {game.dead && <Death respawn={respawn} />}
       {panel === 'Battle' && (
         <WarRoom

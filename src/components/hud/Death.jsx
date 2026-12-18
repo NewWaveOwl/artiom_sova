@@ -1,11 +1,13 @@
+import { exit } from '../../motion/exit';
 import { useEffect } from 'react';
 import './Death.css';
 export default function Death({ respawn, variant = 0 }) {
+  const leave = () => exit(document.querySelector('.death-screen'), respawn);
   useEffect(() => {
     function key(e) {
       if (e.code !== 'Space') return;
       e.preventDefault();
-      if (!e.repeat) respawn();
+      if (!e.repeat) leave();
     }
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -19,8 +21,8 @@ export default function Death({ respawn, variant = 0 }) {
       aria-labelledby="death-title"
     >
       <h1 id="death-title">You died</h1>
-      <button autoFocus onClick={respawn}>
-        Press <kbd>SPACE</kbd> to respawn
+      <button autoFocus onClick={leave}>
+        Tap or press <kbd>SPACE</kbd> to respawn
       </button>
     </div>
   );

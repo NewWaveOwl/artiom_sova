@@ -16,9 +16,10 @@ export default function Profile({ close }) {
           I study computer science at John Abbott College. I build React and C#
           applications, make strategy games and design visual identities.
         </p>
-        <hr />
-        At JAC Hacks 2026, I co-organized an event for over 120 participants and
-        created logos, posters and stickers.
+        <p>
+          At JAC Hacks 2026, I co-organized an event for over 120 participants
+          and created logos, posters and stickers.
+        </p>
       </section>
     </Drawer>
   );

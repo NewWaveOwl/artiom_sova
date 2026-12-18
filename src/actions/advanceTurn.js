@@ -153,7 +153,14 @@ function simulate(g, until) {
     const unit = g.troops.find((t) => t.id === id);
     if (unit) act(g, unit);
   }
-  if (!g.dead) g.second = until;
+  // An interrupted End turn already spent part of the free-running clock.
+  // Leave the final tick for production if the last unit dealt the fatal hit.
+  g.second = g.dead
+    ? Math.min(
+        turnSeconds - 1,
+        Math.floor((g.cursor * turnSeconds) / g.order.length),
+      )
+    : until;
 }
 function finishTurn(g) {
   if (g.winner) return;
@@ -241,6 +248,8 @@ export function advanceTurn(state, action) {
     return g;
   }
   if (action.type === 'respawn') return state;
+  if (action.type === 'dismissNotice')
+    return action.id === state.notice ? { ...state, message: '' } : state;
   if (action.type === 'clearEffects')
     return {
       ...state,

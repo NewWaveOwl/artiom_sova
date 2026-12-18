@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { newRun, advanceRun, cols, rows, hull } from '../../actions/tonkk';
-import Control from '../hud/Control';
+import Control, { Glyph } from '../hud/Control';
 import './Tonkk.css';
 const directions = {
   ArrowUp: 'w',
@@ -118,24 +118,33 @@ export default function Tonkk() {
     };
   }, []);
   const running = game.status === 'playing';
+  const lastMenu = useRef('ready');
+  useEffect(() => {
+    if (!running) lastMenu.current = game.status;
+  }, [game.status]);
+  const menuState = running ? lastMenu.current : game.status;
   const title = {
-    won: 'You won · ' + game.points + ' points',
+    won: 'You won',
     lost: 'Game over',
     paused: 'Paused',
-    ready: 'Reach 100 points',
-  }[game.status];
+    ready: 'Defeat 20 enemies',
+  }[menuState];
   const action = {
     ready: 'Play',
     paused: 'Resume',
     lost: 'Try again',
     won: 'Play again',
-  }[game.status];
+  }[menuState];
   return (
-    <div className="tonkk">
+    <div className="tonkk" data-running={running || game.status === 'paused'}>
       <div className="scoreline">
-        <b>{game.score} / 100</b>
+        <b aria-label={game.score / 5 + ' of 20 enemies defeated'}>
+          {game.score / 5} / 20 defeated
+        </b>
         <span>Ammo {game.ammo} / 3</span>
-        <span>{game.turret ? 'Turret' : 'Drive'}</span>
+        <span className="mode-cue" key={String(game.turret)}>
+          {game.turret ? 'Turret' : 'Drive'}
+        </span>
         {running && (
           <Control label="Pause game" icon="pause" onClick={toggle} />
         )}
@@ -164,12 +173,18 @@ export default function Tonkk() {
             A
           </b>
         )}
-        {!running && (
-          <div className="run-menu">
-            <strong role="status">{title}</strong>
-            <button onClick={toggle}>{action}</button>
-          </div>
-        )}
+        <div className="run-menu" inert={running} aria-hidden={running}>
+          <strong role="status">{title}</strong>
+          {game.status === 'won' && (
+            <span>
+              Time-based score · {game.points.toLocaleString('en-US')}
+            </span>
+          )}
+          <button onClick={toggle}>
+            <Glyph icon="play" />
+            {action}
+          </button>
+        </div>
       </div>
       <div className="drive">
         {keys.map(([key, label]) => (

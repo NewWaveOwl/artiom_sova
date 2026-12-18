@@ -7,8 +7,11 @@ export default function Loading({ enter }) {
     <section className="landing" style={{ '--cover': 'url(' + terrain + ')' }}>
       <img src={owl} alt="" />
       <h1>Artiom Sova</h1>
-      <button onClick={enter} aria-label="Press SPACE to enter the portfolio">
-        Press <kbd>SPACE</kbd>
+      <button
+        onClick={enter}
+        aria-label="Tap or press SPACE to enter the portfolio"
+      >
+        Tap or press <kbd>SPACE</kbd>
       </button>
     </section>
   );

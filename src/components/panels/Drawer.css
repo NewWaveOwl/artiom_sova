@@ -2,8 +2,7 @@ dialog {
   margin: 0 0 0 auto;
   border: 0;
   padding: 0;
-  background: #f2f6f1;
-  color: var(--ink);
+
   width: min(100%, 520px);
   height: 100dvh;
   max-height: none;
@@ -11,9 +10,7 @@ dialog {
   overscroll-behavior: contain;
   user-select: text;
 }
-dialog::backdrop {
-  background: #112a3640;
-}
+
 dialog .map-control.close {
   position: absolute;
   right: 12px;
@@ -29,11 +26,7 @@ dialog h1 {
   font: clamp(25px, 6vw, 38px)/1.2 var(--heading);
   overflow-wrap: anywhere;
 }
-dialog hr {
-  border: 0;
-  border-top: 1px solid #bacccd;
-  margin: 20px 0;
-}
+
 dialog p {
   margin-bottom: 32px;
 }
@@ -53,35 +46,12 @@ dialog a:hover,
   filter: brightness(1.18);
   text-decoration: underline;
 }
-dialog:has(.guide) {
-  width: min(100%, 900px);
-  border-left: 6px solid #6564db;
-}
-.guide > div {
-  columns: 2 310px;
-  column-gap: 28px;
-}
-.guide section {
-  break-inside: avoid;
-  border-top: 1px solid #bacccd;
-  padding: 10px 0;
-  font-size: 13px;
-}
-.guide strong {
-  font: 18px var(--heading);
-}
-.guide b {
-  float: right;
-  color: #075c66;
-}
 dialog:has(.profile) {
   margin: auto auto auto 3vw;
   border-radius: 16px;
-  background: #162a30;
-  color: white;
+
   height: auto;
   max-width: 94%;
-  border: 1px solid #89d2dc;
 }
 .profile img {
   float: left;
@@ -162,8 +132,6 @@ dialog .war-report section h2 {
 }
 dialog .war-report section button {
   margin: 4px 0 2px;
-  background: #72e6cd;
-  color: #0c1a26;
 }
 @media (max-width: 420px) {
   .index .link span:last-child {
@@ -175,4 +143,37 @@ dialog .war-report section button {
   .index .link span:last-child {
     font-size: 11px;
   }
+}
+
+dialog .close-slot {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 10;
+}
+dialog .close-slot .close {
+  right: 10px;
+  top: 8px;
+}
+dialog :is(.project, .war-report, .index) h1 {
+  padding-right: 40px;
+}
+dialog .profile h1 {
+  padding-right: 32px;
+}
+dialog .war-report section button,
+.run-menu button,
+.project .sources .all-vaults {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 0;
+  background: transparent;
+  color: #e5f9fa;
+}
+dialog .war-report section.Blue button {
+  --icon-fill: #b4ddff;
+}
+dialog .war-report section.Red button {
+  --icon-fill: #ffbeb4;
 }

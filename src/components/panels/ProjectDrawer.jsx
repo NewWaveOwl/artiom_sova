@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import Drawer from './Drawer';
 import PlannerPreview from './PlannerPreview';
 import Tonkk from './Tonkk';
-import Control from '../hud/Control';
+import Control, { Glyph } from '../hud/Control';
 import { vaults } from '../../data/vaults';
 import source from '../../assets/projects/TONKK.cs.txt?url';
-import external from '../../assets/game/grid-external.svg?url';
 import './ProjectDrawer.css';
 
 const media = import.meta.glob(
@@ -26,72 +25,167 @@ const examples = {
   'TeaCup.png': 'Teacup',
   'flower_deconstruction.jpg': 'Flower deconstruction',
 };
-function Gallery({ images }) {
-  const [n, change] = useState(0);
-  const [large, enlarge] = useState(false);
-  const file = images[n],
-    alt = examples[file];
+function Example({ file, old = false }) {
   const src =
     media['../../assets/projects/' + file] || media['../../assets/art/' + file];
-  const video = file.endsWith('.mp4');
+  const alt = examples[file];
+  return file.endsWith('.mp4') ? (
+    <video
+      src={src}
+      aria-label={alt}
+      controls={!old}
+      muted
+      playsInline
+      autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
+      loop
+    />
+  ) : (
+    <img src={src} alt={old ? '' : alt} />
+  );
+}
+function Gallery({ images }) {
+  const [n, change] = useState(0),
+    [previous, setPrevious] = useState(null);
+  const viewer = useRef(null),
+    picture = useRef(null);
+  const [large, setLarge] = useState(false);
+  useLayoutEffect(() => {
+    if (large)
+      viewer.current
+        .querySelector('button.picture, video')
+        ?.focus({ preventScroll: true });
+  }, [large]);
   const multiple = images.length > 1;
+  const file = images[n],
+    video = file.endsWith('.mp4');
+  function step(by) {
+    setPrevious(n);
+    change((n + images.length + by) % images.length);
+  }
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = setTimeout(() => setPrevious(null), 220);
+    return () => clearTimeout(timer);
+  }, [n, previous]);
+  function zoom(open) {
+    const el = viewer.current;
+    const r = picture.current.getBoundingClientRect();
+    if (open) {
+      el.showModal();
+      setLarge(true);
+    }
+    function finish() {
+      if (!open) {
+        el.close();
+        setLarge(false);
+        (picture.current.querySelector('video') || picture.current).focus({
+          preventScroll: true,
+        });
+      }
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+    el.getAnimations().forEach((a) => a.cancel());
+    const origin =
+      'translate(' +
+      r.x +
+      'px,' +
+      r.y +
+      'px) scale(' +
+      r.width / el.clientWidth +
+      ',' +
+      r.height / el.clientHeight +
+      ')';
+    el.animate(
+      [
+        { transform: origin, opacity: 0.3 },
+        { transform: 'none', opacity: 1 },
+      ],
+      {
+        duration: 230,
+        easing: 'ease-in-out',
+        direction: open ? 'normal' : 'reverse',
+      },
+    ).onfinish = finish;
+  }
+  function frame(expanded) {
+    return (
+      <figure className="gallery">
+        <div className="media-slot">
+          {previous !== null && (
+            <div
+              key={'old' + previous}
+              className="media-old"
+              aria-hidden="true"
+              inert
+            >
+              <Example old file={images[previous]} />
+            </div>
+          )}
+          {video ? (
+            <div
+              className="picture"
+              ref={expanded ? null : picture}
+              tabIndex={-1}
+              key={file}
+            >
+              {(!large || expanded) && <Example file={file} />}
+            </div>
+          ) : (
+            <button
+              className="picture"
+              ref={expanded ? null : picture}
+              onClick={() => zoom(!expanded)}
+              aria-label={(expanded ? 'Shrink ' : 'Enlarge ') + examples[file]}
+            >
+              <Example key={file} file={file} />
+            </button>
+          )}
+        </div>
+        <figcaption>
+          {multiple && (
+            <Control
+              icon="arrow"
+              className="prev"
+              label="Previous example"
+              onClick={() => step(-1)}
+            />
+          )}
+          <span className="caption" aria-live="polite" key={file}>
+            {examples[file]}
+          </span>
+          {multiple && (
+            <Control
+              icon="arrow"
+              label="Next example"
+              onClick={() => step(1)}
+            />
+          )}
+          <Control
+            icon={expanded ? 'close' : 'expand'}
+            label={expanded ? 'Close enlarged example' : 'Expand example'}
+            onClick={() => zoom(!expanded)}
+          />
+        </figcaption>
+      </figure>
+    );
+  }
   return (
-    <figure
-      className={'gallery' + (large ? ' enlarged' : '')}
-      onKeyDown={(e) => {
-        if (large && e.key === 'Escape') {
+    <>
+      {frame(false)}
+      <dialog
+        className="viewer"
+        aria-label="Enlarged example"
+        ref={viewer}
+        onCancel={(e) => {
           e.stopPropagation();
           e.preventDefault();
-          enlarge(false);
-        }
-      }}
-    >
-      {video ? (
-        <video
-          key={file}
-          src={src}
-          aria-label={alt}
-          controls
-          muted
-          playsInline
-          autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
-          loop
-        />
-      ) : (
-        <button
-          className="picture"
-          onClick={() => enlarge(!large)}
-          aria-label={(large ? 'Shrink ' : 'Enlarge ') + alt}
-        >
-          <img key={file} src={src} alt={alt} />
-        </button>
-      )}
-      <figcaption>
-        {multiple && (
-          <Control
-            icon="arrow"
-            className="prev"
-            label="Previous example"
-            onClick={() => change((n + images.length - 1) % images.length)}
-          />
-        )}
-        <span aria-live="polite">{alt}</span>
-        {multiple && (
-          <Control
-            icon="arrow"
-            label="Next example"
-            onClick={() => change((n + 1) % images.length)}
-          />
-        )}
-        {(!video || large) && (
-          <Control
-            icon={large ? 'close' : 'expand'}
-            label={large ? 'Close enlarged example' : 'Expand example'}
-            onClick={() => enlarge(!large)}
-          />
-        )}
-      </figcaption>
-    </figure>
+          zoom(false);
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {large && frame(true)}
+      </dialog>
+    </>
   );
 }
 export default function ProjectDrawer({ vault, close, open }) {
@@ -99,30 +193,32 @@ export default function ProjectDrawer({ vault, close, open }) {
   const game = number === 10;
   return (
     <Drawer title={name} close={close}>
-      <article className={'project project-' + number}>
-        <small>{category}</small>
-        <h1>{name}</h1>
-        <div className="stack">{stack}</div>
-        <p>{description}</p>
-        {number === 3 && <PlannerPreview />}
-        {game && <Tonkk />}
-        {images.length > 0 && <Gallery images={images} />}
-        {number === 9 && (
-          <nav className="skills">
-            {[1, 2, 10, 3, 4, 5, 6, 7].map((id) => {
-              const v = vaults.find((p) => p.number === id);
-              return (
-                <button key={id} onClick={() => open(v)}>
-                  <b>{v.stack}</b>
-                  {v.name}
-                </button>
-              );
-            })}
-          </nav>
-        )}
-        <nav className="sources" aria-label="Project links">
-          {Object.entries(game ? { 'Original C# source': source } : links).map(
-            ([label, href]) => (
+      {(dismiss) => (
+        <article className={'project project-' + number}>
+          <small>{category}</small>
+          <h1>{name}</h1>
+          <div className="stack">{stack}</div>
+          <p>{description}</p>
+          {number === 3 && <PlannerPreview />}
+          {game && <Tonkk />}
+          {images.length > 0 && <Gallery images={images} />}
+          {number === 9 && (
+            <nav className="skills">
+              {[1, 2, 10, 3, 4, 5, 6, 7].map((id) => {
+                const v = vaults.find((p) => p.number === id);
+                return (
+                  <button key={id} onClick={() => dismiss(() => open(v))}>
+                    <b>{v.stack}</b>
+                    {v.name}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+          <nav className="sources" aria-label="Project links">
+            {Object.entries(
+              game ? { 'Original C# source': source } : links,
+            ).map(([label, href]) => (
               <a
                 key={label}
                 href={href}
@@ -130,13 +226,19 @@ export default function ProjectDrawer({ vault, close, open }) {
                 rel="noopener noreferrer"
               >
                 {label}
-                <img src={external} alt="" />
+                <Glyph icon="external" compact />
               </a>
-            ),
-          )}
-          <button onClick={() => open('Vaults')}>All vaults</button>
-        </nav>
-      </article>
+            ))}
+            <button
+              className="all-vaults"
+              onClick={() => dismiss(() => open('Vaults'))}
+            >
+              <Glyph icon="folder" />
+              All vaults
+            </button>
+          </nav>
+        </article>
+      )}
     </Drawer>
   );
 }

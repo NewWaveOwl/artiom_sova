@@ -4,7 +4,6 @@ import { vaults } from '../../data/vaults';
 import { center } from '../../utils/hexCoordinates';
 import { bases, towers } from '../../actions/startGame';
 import Control, { Glyph } from '../hud/Control';
-import check from '../../assets/game/grid-check.svg?url';
 import Terrain from '../board/Terrain';
 import './Atlas.css';
 
@@ -76,7 +75,7 @@ export default function Atlas({ close, focus, game, open }) {
                 className={'hq ' + team}
                 style={position(id)}
                 aria-label={'Center on ' + team + ' HQ'}
-                onClick={() => focus({ id })}
+                onClick={() => dismiss(() => focus({ id }))}
               >
                 HQ
               </button>
@@ -107,7 +106,7 @@ export default function Atlas({ close, focus, game, open }) {
                 style={position(v.id)}
                 title={v.name}
                 aria-label={(seen ? 'Reopen ' : 'Locate ') + v.name}
-                onClick={() => (seen ? open(v) : focus(v))}
+                onClick={() => dismiss(() => (seen ? open(v) : focus(v)))}
               >
                 <Glyph
                   icon={seen ? 'check' : v.number === 10 ? 'play' : 'folder'}
@@ -124,8 +123,8 @@ export default function Atlas({ close, focus, game, open }) {
         {history.length ? (
           <div className="visited-list">
             {history.map((v) => (
-              <button key={v.id} onClick={() => open(v)}>
-                <img src={check} alt="" />
+              <button key={v.id} onClick={() => dismiss(() => open(v))}>
+                <Glyph icon="check" compact />
                 {v.name}
               </button>
             ))}

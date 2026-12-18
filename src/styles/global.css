@@ -47,3 +47,27 @@ main {
     transition: none !important;
   }
 }
+
+:where(dialog, .motion-preview, .visited-list)
+  :is(button:not(.map-control, .picture, .unit), a) {
+  transition:
+    translate 0.14s,
+    filter 0.14s,
+    background-color 0.14s;
+}
+:where(dialog, .motion-preview, .visited-list)
+  :is(button:not(.map-control, .picture, .unit):enabled, a):is(
+    :hover,
+    :focus-visible
+  ) {
+  filter: brightness(1.14);
+}
+:where(dialog, .motion-preview, .visited-list)
+  :is(button:not(.map-control, .picture, .unit):enabled, a):active {
+  translate: 0 2px;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ffba00;
+  outline-offset: 2px;
+}

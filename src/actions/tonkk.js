@@ -7,10 +7,12 @@ const same = (a, b) => a.x === b.x && a.y === b.y;
 const onBoard = ({ x, y }) => x >= 1 && x <= cols && y >= 1 && y <= rows;
 function spawn(game, random, ammo = false) {
   const choices = [];
+  const wings = hull(game);
   for (let y = 2; y < rows; y++)
     for (let x = 2; x < cols; x++) {
       if (ammo ? same(game, { x, y }) : x === game.x || y === game.y) continue;
       if (
+        wings.some((p) => same(p, { x, y })) ||
         game.enemies.some((e) => same(e, { x, y })) ||
         (game.box && same(game.box, { x, y }))
       )
@@ -72,8 +74,11 @@ function step(g, key, random) {
   if (g.enemyTime >= interval) {
     g.enemyTime -= interval;
     for (const e of g.enemies) {
-      if (e.y !== g.y) e.y += Math.sign(g.y - e.y);
-      else e.x += Math.sign(g.x - e.x);
+      // Earlier moves reserve their destinations. A blocked enemy waits.
+      const step = { ...e };
+      if (e.y !== g.y) step.y += Math.sign(g.y - e.y);
+      else step.x += Math.sign(g.x - e.x);
+      if (!g.enemies.some((other) => same(other, step))) Object.assign(e, step);
     }
     collide(g, random);
   }

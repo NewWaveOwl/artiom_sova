@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   bases,
+  player,
   stats,
   teams,
   towers,
@@ -62,17 +63,18 @@ function Piece({ at, trail, as: Tag, ...props }) {
   return <Tag {...props} ref={piece} style={point(at)} />;
 }
 export function Army({ game, targets, choose, highlight }) {
+  const lanes = new Map();
   const draw = (u, base = false) => {
     const allowed = targets.some((t) => t.id === u.id);
     const hp = base ? game.armies[u.team].hp : u.hp;
     const max = base ? 260 : stats[u.kind].hp;
     const team = game.winner || u.team;
     const label = team + ' ' + u.kind + ' · ' + hp + ' HP';
-    const Tag = allowed ? 'button' : 'div';
+
     return (
       <Piece
         key={game.round + '-' + u.id}
-        as={Tag}
+        as="div"
         at={u.at}
         trail={u.trail}
         className={[
@@ -80,13 +82,18 @@ export function Army({ game, targets, choose, highlight }) {
           team,
           base ? 'hq' : '',
           !inSight(game, u.at) ? 'veiled' : '',
-          allowed ? 'targetable' : '',
+          allowed ? 'aimed' : '',
           u.shield ? 'protected' : '',
         ].join(' ')}
         title={inSight(game, u.at) ? label : undefined}
-        aria-label={allowed ? 'Target ' + label : undefined}
-        onClick={allowed ? () => choose(u.id) : undefined}
       >
+        {allowed && (
+          <button
+            className="targetable"
+            aria-label={'Target ' + label}
+            onClick={() => choose(u.id)}
+          />
+        )}
         <img data-piece={u.at} alt="" src={base ? Hub : sprite(u.kind)} />
         {(hp < max || base || allowed) && (
           <meter min="0" max={max} value={hp} aria-label={label} />
@@ -155,9 +162,13 @@ export function Army({ game, targets, choose, highlight }) {
           {u.shield && <div className="shield" />}
         </div>
       ))}
-      {game.effects.map((e) => (
-        <Reaction key={e.id} event={e} />
-      ))}
+      {game.effects.map((e) => {
+        const lane = lanes.get(e.at) || 0;
+        lanes.set(e.at, lane + 1);
+        return (
+          <Reaction key={e.id} event={e} lane={lane} anchor={player(game).at} />
+        );
+      })}
     </>
   );
 }

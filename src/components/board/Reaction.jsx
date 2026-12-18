@@ -12,11 +12,18 @@ const strikes = {
   Shield: 120,
   Displace: 200,
 };
-export default function Reaction({ event }) {
+export default function Reaction({ event, lane, anchor }) {
   const { from, at, weapon, text, kind, delay } = event;
+  const slot = useRef(lane).current;
   const root = useRef(null);
   const end = point(at),
     start = from ? point(from) : end;
+  // Shift only labels within the action row. Account for camera scaling
+  // because the controls always stay the same size in screen pixels.
+  const origin = point(anchor);
+  const gap = end.left - origin.left;
+  const side = Math.sign(gap) || (slot % 2 ? -1 : 1);
+  const nearMenu = Math.abs(end.top - origin.top) < 210;
   const dx = end.left - start.left,
     dy = end.top - start.top;
   const length = Math.hypot(dx, dy);
@@ -76,7 +83,15 @@ export default function Reaction({ event }) {
       </div>
       <b
         className={'float ' + kind}
-        style={{ ...end, animationDelay: delay + contact + 'ms' }}
+        style={{
+          ...end,
+          '--offset': [0, 54, -54][slot % 3] + 'px',
+          '--lane': Math.floor(slot / 3) * -34 + 'px',
+          '--side': side,
+          '--gap': Math.abs(gap) + 'px',
+          '--clearance': (nearMenu ? 138 : 0) + 'px',
+          animationDelay: delay + contact + Math.min(750, slot * 165) + 'ms',
+        }}
       >
         {text}
       </b>

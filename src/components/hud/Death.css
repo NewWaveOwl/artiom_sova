@@ -112,3 +112,11 @@
     opacity: 1;
   }
 }
+.death-screen button {
+  gap: 7px;
+  padding: 8px;
+  font-size: clamp(13px, 2vw, 21px);
+}
+.death-screen kbd {
+  padding: 9px 11px;
+}

@@ -78,18 +78,25 @@ export default function PlannerPreview() {
   const stage = useRef(null);
   const [width, setWidth] = useState(desktop);
   const tween = useRef(null);
-  function resize(to, delay = 0) {
+  const [automatic, animate] = useState(false);
+  function stop() {
     tween.current?.kill();
+    animate(false);
+  }
+  function resize(to, delay = 0) {
+    stop();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setWidth(to);
       return;
     }
+    animate(true);
     const view = { width };
     tween.current = gsap.to(view, {
       width: to,
       duration: 1.65,
       delay,
       ease: 'power2.inOut',
+      onComplete: () => animate(false),
       onUpdate: () => setWidth(Math.round(view.width)),
     });
   }
@@ -110,6 +117,27 @@ export default function PlannerPreview() {
     700 + (140 * (desktop - width)) / (desktop - phone),
   );
   const scale = Math.min((box.w - 16) / width, (box.h - 16) / height);
+  // Blend the layouts on either side of each container-query breakpoint.
+  const edge =
+    automatic && [540, 892].find((value) => Math.abs(width - value) < 55);
+  const blend = edge ? (width - edge + 55) / 110 : 0;
+  function layout(size, opacity) {
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: size,
+          height,
+          transformOrigin: 'left top',
+          transform: 'scaleX(' + width / size + ')',
+          opacity,
+        }}
+      >
+        <Planner />
+      </div>
+    );
+  }
   return (
     <div className="planner-preview">
       <div className="planner-tools">
@@ -127,9 +155,9 @@ export default function PlannerPreview() {
           max={desktop}
           value={width}
           dir="rtl"
-          onPointerDown={() => tween.current?.kill()}
+          onPointerDown={stop}
           onChange={(e) => {
-            tween.current?.kill();
+            stop();
             setWidth(Number(e.target.value));
           }}
         />
@@ -155,7 +183,14 @@ export default function PlannerPreview() {
               'translate(-50%, -50%) scale(' + Math.max(0, scale) + ')',
           }}
         >
-          <Planner />
+          {edge ? (
+            <>
+              {layout(Math.min(width, edge - 1), 1)}
+              {layout(Math.max(width, edge), blend)}
+            </>
+          ) : (
+            layout(width, 1)
+          )}
         </div>
       </div>
       <div className="preview-note">

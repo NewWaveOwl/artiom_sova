@@ -3,7 +3,8 @@ import { gsap } from '../config/animation';
 
 // The drawer and Atlas keep their focus targets mounted during the short exit.
 export function usePanelMotion(ref, close) {
-  const animation = useRef(null);
+  const animation = useRef(null),
+    leaving = useRef(false);
   useLayoutEffect(() => {
     const element = ref.current;
     const dialog = element instanceof HTMLDialogElement;
@@ -45,20 +46,24 @@ export function usePanelMotion(ref, close) {
             ),
           );
         });
-        timeline.fromTo(
-          items,
-          { opacity: 0, y: 28, scale: 0.24, x: (i) => offsets[i] },
-          {
-            y: 0,
-            x: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.36,
-            ease: 'back.out(1.35)',
-            stagger: { amount: 0.11, from: 'center' },
-          },
-          0.16,
-        );
+        timeline
+          .fromTo(
+            items,
+            { opacity: 0, y: 32, scale: 0.15, x: (i) => offsets[i] },
+            {
+              opacity: 1,
+              y: 3,
+              scale: 0.56,
+              duration: 0.24,
+              ease: 'power2.out',
+            },
+            0.09,
+          )
+          .to(
+            items,
+            { y: 0, x: 0, scale: 1, duration: 0.27, ease: 'back.out(1.12)' },
+            0.33,
+          );
       }
     }
     return () => {
@@ -67,9 +72,12 @@ export function usePanelMotion(ref, close) {
       if (dialog) element.close();
     };
   }, [ref]);
-  return () => {
+  return (next) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const finish = typeof next === 'function' ? next : close;
     const tl = animation.current;
-    if (!tl?.time()) return close();
-    tl.eventCallback('onReverseComplete', close).timeScale(2.8).reverse();
+    if (!tl?.time()) return finish();
+    tl.eventCallback('onReverseComplete', finish).timeScale(2.4).reverse();
   };
 }

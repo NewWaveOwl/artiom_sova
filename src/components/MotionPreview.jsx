@@ -1,3 +1,4 @@
+import { Glyph } from './hud/Control';
 import Death from './hud/Death';
 import { useEffect, useState } from 'react';
 import Terrain from './board/Terrain';
@@ -16,11 +17,12 @@ const drops = [
   'Center reveal · Text only',
 ];
 const tab = () =>
-  ['achievements', 'death'].includes(location.hash.slice(1))
+  ['achievements', 'death', 'icons'].includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : 'actions';
 export default function MotionPreview() {
   const [screen, setScreen] = useState(tab);
+  const icons = screen === 'icons';
   const actions = screen === 'actions';
   const death = screen === 'death';
   const [dead, die] = useState(death);
@@ -47,7 +49,7 @@ export default function MotionPreview() {
     replay((n) => n + 1);
   };
   useEffect(() => {
-    if (actions || death) return;
+    if (actions || death || icons) return;
     const timeout = setTimeout(
       () => display(false),
       team === 'Recovery' ? 4400 : 6000,
@@ -67,7 +69,7 @@ export default function MotionPreview() {
       <div className="motion-header">
         <a href={import.meta.env.BASE_URL.replace(/\/?$/, '/')}>← Portfolio</a>
         <nav>
-          {['Actions', 'Achievements', 'Death'].map((name) => (
+          {['Actions', 'Achievements', 'Death', 'Icons'].map((name) => (
             <button
               key={name}
               aria-pressed={screen === name.toLowerCase()}
@@ -82,96 +84,137 @@ export default function MotionPreview() {
           ))}
         </nav>
       </div>
-      <div className="motion-field">
-        <div className="world" style={{ '--inverse': 1, '--zoom': 1 }}>
-          <Terrain />
-          <button
-            className="unit active"
-            onClick={() => (actions ? toggle(!open) : play())}
-            aria-label="Replay or hide"
-          >
-            <img src={sprite(kind)} alt={kind} />
-          </button>
-          {actions && (
-            <Orbit
-              key={run}
-              mode={open ? 'orbit' : 'idle'}
-              unit={{ kind, at: '0,0' }}
-              command={play}
-              select={select}
-              motion={motion}
-            />
-          )}
-        </div>
-        {death && dead && (
-          <Death variant={deathStyle} key={run} respawn={() => die(false)} />
-        )}
-        {screen === 'achievements' && showAward && (
-          <AwardBanner
-            key={run}
-            winner={recovery ? null : team}
-            awards={recovery ? ['rescue'] : [team, 'ally']}
-            variant={drop}
-          />
-        )}
-      </div>
-      <div className="motion-controls">
-        {death && (
-          <div className="motion-options">
-            {['Quick fade', 'Shutter', 'Impact'].map((name, i) => (
+      {icons ? (
+        <ColorStudy />
+      ) : (
+        <>
+          <div className="motion-field">
+            <div className="world" style={{ '--inverse': 1, '--zoom': 1 }}>
+              <Terrain />
               <button
-                key={name}
-                aria-pressed={deathStyle === i}
-                onClick={() => {
-                  setDeathStyle(i);
-                  play();
-                }}
+                className="unit active"
+                onClick={() => (actions ? toggle(!open) : play())}
+                aria-label="Replay or hide"
               >
-                <b>0{i + 1}</b> {name}
+                <img src={sprite(kind)} alt={kind} />
               </button>
-            ))}
+              {actions && (
+                <Orbit
+                  key={run}
+                  mode={open ? 'orbit' : 'idle'}
+                  unit={{ kind, at: '0,0' }}
+                  command={play}
+                  select={select}
+                  motion={motion}
+                />
+              )}
+            </div>
+            {death && dead && (
+              <Death
+                variant={deathStyle}
+                key={run}
+                respawn={() => die(false)}
+              />
+            )}
+            {screen === 'achievements' && showAward && (
+              <AwardBanner
+                key={run}
+                winner={recovery ? null : team}
+                awards={recovery ? ['rescue'] : [team, 'observer']}
+                variant={drop}
+              />
+            )}
           </div>
-        )}
-        {!death && (
-          <div className="motion-options">
-            {(actions ? styles : drops).map((name, i) => (
-              <button
-                key={name}
-                aria-pressed={i === (actions ? motion : drop)}
-                onClick={() => {
-                  (actions ? choose : pick)(i);
-                  play();
-                }}
-              >
-                <b>0{i + 1}</b> {name}
+          <div className="motion-controls">
+            {death && (
+              <div className="motion-options">
+                {['Quick fade', 'Shutter', 'Impact'].map((name, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={deathStyle === i}
+                    onClick={() => {
+                      setDeathStyle(i);
+                      play();
+                    }}
+                  >
+                    <b>0{i + 1}</b> {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!death && (
+              <div className="motion-options">
+                {(actions ? styles : drops).map((name, i) => (
+                  <button
+                    key={name}
+                    aria-pressed={i === (actions ? motion : drop)}
+                    onClick={() => {
+                      (actions ? choose : pick)(i);
+                      play();
+                    }}
+                  >
+                    <b>0{i + 1}</b> {name}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="motion-replay">
+              {screen === 'achievements' &&
+                ['Blue', 'Red', 'Recovery'].map((name) => (
+                  <button
+                    key={name}
+                    aria-pressed={team === name}
+                    onClick={() => {
+                      change(name);
+                      play();
+                    }}
+                  >
+                    {name}
+                  </button>
+                ))}
+              {actions && (
+                <button onClick={() => toggle(!open)}>
+                  {open ? 'Close menu' : 'Open menu'}
+                </button>
+              )}
+              <button className="play-again" onClick={play}>
+                Replay
               </button>
-            ))}
+            </div>
           </div>
-        )}
-        <div className="motion-replay">
-          {screen === 'achievements' &&
-            ['Blue', 'Red', 'Recovery'].map((name) => (
-              <button
-                key={name}
-                aria-pressed={team === name}
-                onClick={() => {
-                  change(name);
-                  play();
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          {actions && (
-            <button onClick={() => toggle(!open)}>
-              {open ? 'Close menu' : 'Open menu'}
-            </button>
-          )}
-          <button className="play-again" onClick={play}>
-            Replay
-          </button>
-        </div>
-      </div>
+        </>
+      )}
     </main>
+  );
+}
+
+const colors = [
+  ['Pale mint', '#D9EFEC'],
+  ['Sea glass', '#BFE5DD'],
+  ['Ice blue', '#DCEBFF'],
+  ['Sand', '#F5E8C9'],
+  ['Lilac', '#E8E1F6'],
+];
+function ColorStudy() {
+  return (
+    <section className="icon-study">
+      <h1>Camera icons</h1>
+      <div className="swatches">
+        {colors.map(([label, fill]) => (
+          <article key={label} style={{ '--icon-fill': fill }}>
+            <h2>{label}</h2>
+            <small>{fill}</small>
+            {['Terrain', 'Fog', 'Drawer'].map((bg) => (
+              <div key={bg} className={'sample ' + bg} aria-label={bg}>
+                <span>{bg}</span>
+                {['plus', 'minus', 'gps-2'].map((icon) => (
+                  <Glyph key={icon} icon={icon} />
+                ))}
+              </div>
+            ))}
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

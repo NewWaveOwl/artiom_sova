@@ -90,6 +90,8 @@ export function resolveAbility(g, mode, id) {
   if (g.winner || u.acted) return;
   if (mode === 'shield') {
     if (u.kind !== 'Protectors') return;
+    if (!g.side)
+      return notify(g, 'Join an army in the battle report to use Shield.');
     const allies = [...g.pilots, ...g.troops].filter(
       (t) => t.team === g.side && distance(t.at, u.at) === 1,
     );

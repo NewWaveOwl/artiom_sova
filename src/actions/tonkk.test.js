@@ -49,3 +49,62 @@ test('20 hits win and the enemy interval levels off at 200ms', () => {
   assert.equal(g.score, 100);
   assert.ok(g.points);
 });
+
+test('a replacement never spawns on a deployed wing after a hit', () => {
+  const g = newRun();
+  g.enemies = [
+    [17, 8],
+    [3, 3],
+    [4, 4],
+    [5, 5],
+  ].map(([x, y]) => ({ x, y }));
+  for (const key of ['f', 'w', null])
+    advanceRun(
+      g,
+      100,
+      () => key,
+      () => 0.464,
+    );
+  assert.equal(g.score, 5);
+  assert.equal(g.status, 'playing');
+  assert.equal(g.enemies.length, 4);
+});
+test('refills avoid all three occupied hull cells', () => {
+  const g = newRun(() => 0);
+  g.ammo = 1;
+  g.turret = true;
+  // Walk every possible rounded choice including those next to the hull.
+  for (let i = 0; i < 527; i++) {
+    const run = structuredClone(g);
+    advanceRun(
+      run,
+      100,
+      () => 'w',
+      () => i / 527,
+    );
+    assert.ok(run.box);
+    assert.ok(!hull(run).some((p) => p.x === run.box.x && p.y === run.box.y));
+  }
+});
+test('two converging enemies remain distinct and one shot takes one out', () => {
+  const g = newRun();
+  g.enemies = [
+    { x: 15, y: 9 },
+    { x: 15, y: 11 },
+  ];
+  advanceRun(g, 2200);
+  assert.deepEqual(g.enemies, [
+    { x: 15, y: 10 },
+    { x: 15, y: 11 },
+  ]);
+  for (const key of ['f', 'a', null])
+    advanceRun(
+      g,
+      100,
+      () => key,
+      () => 0,
+    );
+  assert.equal(g.score, 5);
+  assert.deepEqual(g.enemies[1], { x: 15, y: 11 });
+  assert.equal(g.status, 'playing');
+});

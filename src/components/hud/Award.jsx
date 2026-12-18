@@ -1,3 +1,4 @@
+import { medals } from '../../actions/startGame';
 import { useEffect, useRef, useState } from 'react';
 
 import { Glyph } from './Control';
@@ -36,7 +37,11 @@ export function AwardBanner({ winner, awards, variant = 3 }) {
       <Glyph icon="trophy" />
       <div>
         <small>
-          {awards.length ? 'Achievement unlocked' : 'Battle complete'}
+          {awards.length === 0
+            ? 'Battle complete'
+            : awards.length === 1
+              ? 'Achievement unlocked'
+              : awards.length + ' achievements unlocked'}
         </small>
         <strong>
           <span className="award-title">{title}</span>
@@ -48,6 +53,9 @@ export function AwardBanner({ winner, awards, variant = 3 }) {
             ))}
           </span>
         </strong>
+        {winner && awards.length > 0 && (
+          <p>{awards.map((key) => medals[key]).join(' · ')}</p>
+        )}
       </div>
     </aside>
   );

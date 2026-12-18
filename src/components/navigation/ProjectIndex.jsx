@@ -4,23 +4,29 @@ import { Glyph } from '../hud/Control';
 export default function ProjectIndex({ close, setPanel }) {
   return (
     <Drawer title="Vaults" close={close}>
-      <section className="index">
-        <h1>Vaults</h1>
-        {biomes.map((group) => (
-          <div key={group}>
-            <h2>{group}</h2>
-            {vaults
-              .filter((v) => v.biome === group)
-              .map((v) => (
-                <button className="link" key={v.id} onClick={() => setPanel(v)}>
-                  <Glyph icon={v.number === 10 ? 'play' : 'folder'} />
-                  {v.name}
-                  <span>{v.number === 10 ? 'Play here' : v.category}</span>
-                </button>
-              ))}
-          </div>
-        ))}
-      </section>
+      {(dismiss) => (
+        <section className="index">
+          <h1>Vaults</h1>
+          {biomes.map((group) => (
+            <div key={group}>
+              <h2>{group}</h2>
+              {vaults
+                .filter((v) => v.biome === group)
+                .map((v) => (
+                  <button
+                    className="link"
+                    key={v.id}
+                    onClick={() => dismiss(() => setPanel(v))}
+                  >
+                    <Glyph icon={v.number === 10 ? 'play' : 'folder'} />
+                    {v.name}
+                    <span>{v.number === 10 ? 'Play here' : v.category}</span>
+                  </button>
+                ))}
+            </div>
+          ))}
+        </section>
+      )}
     </Drawer>
   );
 }

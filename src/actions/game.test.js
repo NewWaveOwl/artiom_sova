@@ -369,3 +369,60 @@ test('a lethal hit interrupts the army turn and respawn preserves exploration an
   assert.equal(alive.effects.length, 0);
   assert.equal(advance(alive, 30).turn, g.turn + 1);
 });
+
+test('Shield requires a side, costs one action and halves the next strike', () => {
+  let g = next(game, 'select', { name: 'Protectors' });
+  player(g).at = '1,-1';
+  g = next(g, 'ability', { mode: 'shield' });
+  assert.match(g.message, /join/i);
+  assert.ok(!g.pilots[0].shield && !player(g).acted);
+  g = next(g, 'join', { team: 'Blue' });
+  g = next(g, 'ability', { mode: 'shield' });
+  assert.ok(player(g).acted);
+  assert.deepEqual(next(g, 'ability', { mode: 'shield' }), g);
+  const ally = g.pilots[0],
+    before = ally.hp;
+  strike(g, { kind: 'Rebel', at: '-1,1' }, ally);
+  assert.equal(before - ally.hp, stats.Rebel.power / 2);
+});
+test('respawn resumes the interrupted roster without replaying spent activations', () => {
+  let g = next(game, 'join', { team: 'Blue' });
+  for (let i = 0; i < 3; i++) g = next(g, 'end');
+  assert.ok(g.dead && g.cursor > 1);
+  const order = g.order.slice(),
+    start = g.cursor;
+  g = next(g, 'respawn');
+  assert.equal(g.second, Math.floor((30 * start) / order.length));
+  const remaining = [];
+  const turn = g.turn;
+  while (g.turn === turn && !g.winner) {
+    const before = g.cursor;
+    g = next(g, 'tick');
+    const after = g.turn === turn ? g.cursor : order.length;
+    assert.ok(after - before <= 1);
+    if (after > before) remaining.push(order[before]);
+  }
+  assert.deepEqual(remaining, order.slice(start));
+});
+
+test('a stale notice timer cannot clear newer feedback', () => {
+  const a = next(game, 'note', { message: 'First' });
+  const b = next(a, 'note', { message: 'Second' });
+  assert.equal(next(b, 'dismissNotice', { id: a.notice }), b);
+  assert.equal(next(b, 'dismissNotice', { id: b.notice }).message, '');
+});
+
+test('a fatal last activation still finishes production on the next free tick', () => {
+  const g = next(game, 'join', { team: 'Blue' });
+  const enemy = g.troops.find((t) => t.team === 'Red' && t.kind === 'Breacher');
+  g.order = [...g.troops.filter((t) => t !== enemy).map((t) => t.id), enemy.id];
+  g.cursor = g.order.length - 1;
+  player(g).hp = 1;
+  const dead = next(g, 'end');
+  assert.ok(dead.dead);
+  assert.equal(dead.cursor, g.order.length);
+  const after = next(next(dead, 'respawn'), 'tick');
+  assert.equal(after.turn, g.turn + 1);
+  assert.equal(after.cursor, 0);
+  assert.equal(after.second, 0);
+});

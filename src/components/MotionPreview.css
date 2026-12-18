@@ -19,7 +19,7 @@
 .motion-header {
   padding: 14px 20px;
   justify-content: space-between;
-  box-shadow: 0 4px 14px #04101f55;
+
   z-index: 1;
 }
 .motion-header a {
@@ -39,7 +39,6 @@
   button:is(:hover, [aria-pressed='true']) {
   color: #72e6cd;
   background: #153e42;
-  box-shadow: inset 0 0 0 1px #72e6cd;
 }
 .motion-preview button b {
   font-family: monospace;
@@ -95,4 +94,108 @@
   .motion-header a {
     font-size: 14px;
   }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .motion-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(38vw, 260px);
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: clip;
+  }
+  .motion-header {
+    grid-column: 1/-1;
+    padding: 5px 8px;
+  }
+  .motion-field {
+    min-height: 0;
+    height: 100%;
+  }
+  .motion-field .world {
+    top: 69%;
+  }
+  .motion-controls {
+    overflow: auto;
+    min-height: 0;
+    padding: 8px;
+    gap: 8px;
+    align-content: safe center;
+  }
+  .motion-options {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .motion-replay {
+    gap: 5px;
+  }
+  .motion-preview :is(.motion-header, .motion-controls) button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .motion-field .award {
+    top: 8px;
+  }
+  .motion-field .death-screen h1 {
+    font-size: 44px;
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .motion-header nav {
+    gap: 3px;
+  }
+  .motion-preview .motion-header button {
+    padding: 8px 6px;
+  }
+}
+.icon-study {
+  grid-column: 1/-1;
+  overflow: auto;
+  padding: 12px clamp(12px, 3vw, 48px) 44px;
+}
+.icon-study h1 {
+  font: 700 30px var(--heading);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+.swatches h2 {
+  font: 650 19px var(--heading);
+  margin: 0;
+  color: var(--icon-fill);
+}
+.swatches small {
+  display: block;
+  color: #a9c6d7;
+  margin: 3px 0 14px;
+  font: 14px monospace;
+}
+.sample {
+  height: 106px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-top: 16px;
+  gap: 6px;
+}
+.sample > span:first-child {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #02121e;
+}
+.sample.Terrain {
+  background: url('../assets/game/ArtworkMap2.png') center/680px auto;
+}
+.sample.Fog {
+  background: #1d3746 url('../assets/game/smoke_09.png') center/cover;
+  background-blend-mode: soft-light;
+}
+.sample.Drawer {
+  background: #0c1a26;
 }

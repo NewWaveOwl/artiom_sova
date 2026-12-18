@@ -1,6 +1,6 @@
 .anchor {
   position: absolute;
-  z-index: 5;
+  z-index: 12;
   transform: scale(var(--inverse));
   pointer-events: none;
   transition:

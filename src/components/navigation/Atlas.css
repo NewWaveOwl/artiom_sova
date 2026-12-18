@@ -2,6 +2,9 @@
   position: absolute;
   inset: 0;
   display: grid;
+  z-index: 12;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
   color: #f1f8f7;
@@ -55,7 +58,6 @@
   background: transparent;
   display: grid;
   place-content: center;
-  filter: drop-shadow(0 2px 3px #06111c);
 }
 .map .atlas-vault .glyph {
   scale: 0.84;
@@ -76,17 +78,14 @@
   background: var(--faction);
 }
 .atlas footer {
-  border-top: 1px solid #ffffff36;
+  min-width: 0;
   padding-top: 12px;
 }
 .atlas h2 {
   margin: 0;
   font: 600 18px var(--heading);
 }
-.visited-list img {
-  width: 18px;
-  height: 18px;
-}
+
 .atlas h2 span {
   color: #82eaca;
   margin-left: 4px;
@@ -97,6 +96,9 @@
   font-size: 14px;
 }
 .visited-list {
+  width: 100%;
+  min-width: 0;
+  overscroll-behavior: contain;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -110,13 +112,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #44616f;
+
   padding: 8px 13px 8px 6px;
   border-radius: 8px;
   font-size: 14px;
 }
 .visited-list button:hover {
-  border-color: #82eaca;
+  background: #335062;
 }
 @media (max-height: 510px) {
   .atlas {
@@ -131,8 +133,14 @@
   }
   .visited-list {
     flex-wrap: nowrap;
+    max-height: none;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #7298a8 transparent;
+    padding: 7px;
   }
   .visited-list button {
     white-space: nowrap;
+    flex: none;
   }
 }

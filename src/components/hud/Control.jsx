@@ -6,9 +6,12 @@ const icons = import.meta.glob('../../assets/game/grid-*.svg', {
   import: 'default',
   eager: true,
 });
-export function Glyph({ icon }) {
+export function Glyph({ icon, compact = false }) {
   return (
-    <span aria-hidden="true" className={'glyph glyph-' + icon}>
+    <span
+      aria-hidden="true"
+      className={(compact ? 'glyph-small ' : 'glyph ') + 'glyph-' + icon}
+    >
       <img
         alt=""
         draggable={false}

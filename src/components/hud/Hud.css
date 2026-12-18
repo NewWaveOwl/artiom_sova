@@ -38,13 +38,7 @@
 .combat.Red {
   --team-color: #ff7a66;
 }
-.combat::before {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 9px;
-  right: 9px;
-  height: 3px;
+.combat .glyph::before {
   background: var(--team-color);
 }
 .map-actions {
@@ -75,7 +69,7 @@
 }
 /* Rise as a group, then separate into the final icon spacing. */
 :is(.map-camera, .map-tools, .map-actions, .combat, .identity) .glyph {
-  animation: hud-split 0.6s both;
+  animation: hud-split 1.02s both;
 }
 :is(.map-tools, .combat, .map-actions)
   .map-control:first-child:not(:only-child) {
@@ -97,12 +91,12 @@
     translate: var(--spread-x, 0px) calc(var(--spread-y, 0px) + 28px);
     scale: 0.1;
   }
-  45% {
+  47% {
     opacity: 1;
     translate: var(--spread-x, 0px) var(--spread-y, 0px);
     scale: 0.54;
   }
-  82% {
+  83% {
     translate: 0 -2px;
     scale: 1.05;
   }
@@ -110,4 +104,11 @@
     translate: 0 0;
     scale: 1;
   }
+}
+
+.map-camera .glyph {
+  transform: scale(0.5);
+}
+:is(.map-actions, .combat) .glyph {
+  animation-duration: 0.38s;
 }

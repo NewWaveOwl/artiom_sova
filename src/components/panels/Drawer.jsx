@@ -26,13 +26,15 @@ export default function Drawer({ title, close, children }) {
         }
       }}
     >
-      <Control
-        className="close"
-        label={'Close ' + title}
-        icon="close"
-        onClick={dismiss}
-      />
-      {children}
+      <div className="close-slot">
+        <Control
+          className="close"
+          label={'Close ' + title}
+          icon="close"
+          onClick={dismiss}
+        />
+      </div>
+      {typeof children === 'function' ? children(dismiss) : children}
     </dialog>
   );
 }

@@ -49,9 +49,7 @@
 .world .troop:not(.hq) {
   z-index: 3;
 }
-.world .troop.targetable {
-  z-index: 7;
-}
+
 .world .site img,
 .world .heal-tower img {
   width: 114px;

@@ -296,3 +296,10 @@
     transform: translateY(-65px) scale(0.6);
   }
 }
+.award[data-variant='3'] .glyph.glyph-trophy img {
+  filter: none;
+}
+.award p {
+  line-height: 1.35;
+  text-wrap: balance;
+}
