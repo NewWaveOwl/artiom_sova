@@ -1,4 +1,4 @@
-.viewport > .identity,
+.mobile-bar > .identity,
 .map-tools,
 .map-camera,
 .combat,
@@ -9,7 +9,7 @@
   align-items: center;
   gap: 8px;
 }
-.viewport > .identity {
+.mobile-bar > .identity {
   left: var(--edge);
   top: var(--edge);
 }
@@ -21,22 +21,21 @@
   bottom: var(--edge);
   right: var(--edge);
   flex-direction: column;
+  gap: 0;
+  --camera-step: 34px;
 }
-.map-camera button:last-child {
-  margin-top: 6px;
+.map-camera .map-control {
+  height: var(--camera-step);
+  place-content: center;
+}
+@media (pointer: coarse) {
+  .map-camera {
+    --camera-step: 46px;
+  }
 }
 .combat {
   left: var(--edge);
   bottom: var(--edge);
-}
-.combat.Blue {
-  --team-color: #6ebbff;
-}
-.combat.Red {
-  --team-color: #ff7a66;
-}
-.combat .glyph::before {
-  background: var(--team-color);
 }
 .map-actions {
   left: 50%;
@@ -45,14 +44,6 @@
 }
 .map-actions:empty {
   display: none;
-}
-@media (max-height: 410px) {
-  .map-camera {
-    gap: 2px;
-  }
-  .map-camera button:last-child {
-    margin: 0;
-  }
 }
 @media (max-width: 440px) {
   .combat,
@@ -77,10 +68,10 @@
   --spread-x: -50px;
 }
 .map-camera .map-control:first-child {
-  --spread-y: 54px;
+  --spread-y: var(--camera-step);
 }
 .map-camera .map-control:last-child {
-  --spread-y: -60px;
+  --spread-y: calc(-1 * var(--camera-step));
 }
 @keyframes hud-split {
   0% {
@@ -108,4 +99,79 @@
 }
 :is(.map-actions, .combat) .glyph {
   animation-duration: 0.38s;
+}
+
+.mobile-bar {
+  display: contents;
+}
+.player-name {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 520px), (pointer: coarse) {
+  .viewport {
+    --bar: calc(60px + env(safe-area-inset-top));
+    --screen-bottom: max(10px, env(safe-area-inset-bottom));
+    --screen-left: max(var(--edge), env(safe-area-inset-left));
+    --screen-right: max(var(--edge), env(safe-area-inset-right));
+  }
+  .mobile-bar {
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    height: var(--bar);
+    padding: env(safe-area-inset-top) var(--screen-right) 0 var(--screen-left);
+    background: var(--surface);
+  }
+  .mobile-bar > .identity,
+  .mobile-bar .map-tools {
+    position: static;
+  }
+  .player-name {
+    display: block;
+    margin-left: 8px;
+    white-space: nowrap;
+    font: 550 clamp(14px, 4vw, 20px)/1.25 var(--heading);
+  }
+  .map-tools {
+    margin-left: auto;
+    gap: clamp(3px, 1vw, 10px);
+  }
+  .map-camera {
+    bottom: var(--screen-bottom);
+    right: var(--screen-right);
+    --camera-step: 46px;
+  }
+  .combat {
+    left: var(--screen-left);
+    bottom: var(--screen-bottom);
+  }
+  .map-actions {
+    bottom: var(--screen-bottom);
+  }
+  .viewport > .award {
+    top: calc(var(--bar) + 8px);
+  }
+  .viewport .world,
+  .viewport .action-layer {
+    top: calc(50% + (var(--bar) - env(safe-area-inset-bottom)) / 2);
+  }
+  .map-camera .glyph {
+    transform: scale(0.72);
+  }
+}
+@media (max-width: 345px) {
+  .player-name {
+    font-size: 13px;
+    margin-left: 3px;
+  }
+  .mobile-bar .map-tools {
+    gap: 0;
+  }
+}
+@media (max-height: 520px) {
+  .viewport {
+    --bar: calc(50px + env(safe-area-inset-top));
+  }
 }

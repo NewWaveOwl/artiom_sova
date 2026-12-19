@@ -4,7 +4,7 @@ export default {
   color: '#39295C',
   accent: '#706491',
   category: 'Strategy game',
-  stack: 'Godot / C#',
+  stack: 'Godot / C# / Hex grids / Map editing',
   description:
     'A hex strategy game I built with Matthew Buzzetti. These screens show the original C# game and map editor before our move to Godot.',
   links: {

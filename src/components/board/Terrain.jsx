@@ -12,19 +12,19 @@ import {
 } from '../../utils/hexCoordinates';
 import './Terrain.css';
 
-const marshes = ['-7,3', '-6,4', '-5,7', '-3,7'];
+export const marshes = ['-7,3', '-6,4', '-5,7', '-3,7'];
 const { scale } = terrain;
 const radius = hex.width / 2;
 const rise = hex.height / 2;
-const silhouette = core.map(cell).join('');
-const rim = [...frontier.keys()].map(cell).join('');
-const textures = import.meta.glob('../../assets/game/tile_*.png', {
+export const silhouette = core.map(cell).join('');
+export const rim = [...frontier.keys()].map(cell).join('');
+export const textures = import.meta.glob('../../assets/game/tile_*.png', {
   eager: true,
   import: 'default',
   query: '?url',
 });
 const water = ['2,2', '2,4', '3,7', '7,5', '8,4'];
-const summit = center('-2,-4');
+export const summit = center('-2,-4');
 
 export function terrainProps(bounds) {
   const { left, top, w, h } = bounds;
@@ -58,9 +58,9 @@ function Terrain({ explored, bounds = field }) {
           <path d={water.map(cell).join('')} />
         </clipPath>
         <linearGradient id={clip + '-shine'}>
-          <stop stopColor="#ffe9b0" stopOpacity="0" />
-          <stop offset=".5" stopColor="#fff6ce" />
-          <stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
+          <stop stopColor="#f6f7ff" stopOpacity="0" />
+          <stop offset=".5" stopColor="#fffcf1" />
+          <stop offset="1" stopColor="#f6f7ff" stopOpacity="0" />
         </linearGradient>
         {explored && (
           <clipPath id={clip + '-known'}>

@@ -8,7 +8,7 @@
   gap: 10px;
   justify-content: space-between;
 }
-.planner-tools button {
+.planner-tools button:not(.map-control) {
   padding: 7px 10px;
   border-radius: 6px;
   font-size: 14px;
@@ -16,8 +16,8 @@
   color: var(--ink);
   background: var(--surface);
 }
-.planner-tools button[aria-pressed='true'],
-.planner-tools button:hover {
+.planner-tools button:not(.map-control)[aria-pressed='true'],
+.planner-tools button:not(.map-control):hover {
   color: white;
   background: var(--blue);
 }
@@ -28,9 +28,13 @@
   cursor: ew-resize;
 }
 .planner-stage {
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+  text-align: left;
   position: relative;
   overflow: hidden;
-  height: clamp(310px, 52dvh, 520px);
+  height: clamp(310px, 47dvh, 520px);
   background: #cbded9;
   border-radius: 10px;
   margin-top: 10px;
@@ -39,10 +43,10 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  border-radius: 18px;
+  border-radius: 2px;
   overflow: hidden;
 
-  pointer-events: none;
+  isolation: isolate;
 }
 .preview-note,
 .preview-note a {
@@ -66,7 +70,8 @@
   color: #fff;
   background: var(--paper);
   font:
-    600 18px/1.35 'Noto Sans Variable',
+    600 18px/1.35 'Transit Seed',
+    'Noto Sans Variable',
     sans-serif;
 }
 .planner-bar,
@@ -132,7 +137,8 @@
   width: 52px;
   height: 48px;
 }
-.planner-rail img:first-child {
+.planner-rail:not(.active-trip) img:first-child,
+.planner-rail.active-trip img:nth-child(2) {
   background: #dbeef7;
   border-radius: 13px;
 }
@@ -150,23 +156,6 @@
   }
   .planner-bar b {
     font-size: 20px;
-  }
-}
-@container (width < 600px) {
-  .planner-bar b {
-    display: none;
-  }
-}
-@container (width < 540px) {
-  .planner-rail {
-    display: none;
-  }
-  .planner-bar {
-    height: 60px;
-    padding: 0 12px;
-  }
-  .planner-bar span {
-    width: 88px;
   }
 }
 .planner-main {
@@ -198,7 +187,7 @@
 .planner-controls {
   display: grid;
   grid-template-columns: 48.2% 51.8%;
-  max-height: min(310px, 75%);
+  max-height: min(350px, 75%);
   overflow: hidden;
 }
 .planner-mode,
@@ -293,7 +282,7 @@
   color: white;
   background: var(--transit);
 }
-.planner-time b:last-child {
+.planner-time .tablet-go {
   float: right;
   margin-top: 12px;
   border-radius: 20px;
@@ -319,23 +308,110 @@
   .planner-time div {
     padding-block: 7px;
   }
-  .planner-time b:last-child {
+  .planner-time .tablet-go {
     margin-top: 6px;
     padding-block: 3px;
   }
 }
-@container (width < 460px) {
-  .planner-mode b {
-    font-size: 22px;
+
+.planner-capture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #cbded9;
+}
+
+.planner-layout {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+}
+.planner-tools .demo-action:not(.map-control) {
+  background: var(--ink);
+  color: white;
+  min-width: 103px;
+}
+.planner-tools .map-control {
+  flex-shrink: 0;
+}
+.planner-tools {
+  gap: 6px;
+}
+.planner-preview .planner-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+.planner-viewer .planner-stage {
+  flex: 1;
+  min-height: 0;
+  cursor: zoom-out;
+}
+.demo-go {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 22px;
+}
+.demo-go:hover,
+.demo-go:focus-visible {
+  outline: 4px solid #ffba00;
+}
+.desktop-go {
+  transform: translate(616px, 355px);
+  width: 80px;
+  height: 48px;
+}
+.mobile-go {
+  transform: translate(96px, -125px);
+  width: 86px;
+  height: 76px;
+}
+.preview-note {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.preview-note button {
+  color: var(--blue);
+  font-weight: 650;
+  min-height: 30px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.preview-note span:first-child {
+  margin-right: auto;
+}
+.preview-note a {
+  margin: 0;
+}
+@media (max-width: 440px) {
+  .planner-tools .demo-action:not(.map-control) {
+    min-width: 0;
   }
-  .planner-mode {
-    font-size: 16px;
-    padding-block: 12px;
+  .preview-note a {
+    margin-left: auto;
   }
-  .planner-time {
-    font-size: 18px;
+}
+@media (max-width: 540px) {
+  .planner-tools {
+    gap: 4px;
+    flex-wrap: wrap;
   }
-  .trip-options {
-    padding-block: 6px;
+  .planner-tools button:not(.map-control) {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  .planner-tools input {
+    min-width: 20px;
+    width: 30px;
+  }
+  .preview-note,
+  .preview-note a {
+    font-size: 10px;
+  }
+  .planner-stage {
+    height: clamp(335px, 59dvh, 590px);
   }
 }

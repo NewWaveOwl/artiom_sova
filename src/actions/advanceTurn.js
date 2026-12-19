@@ -2,8 +2,12 @@ import { discover, visit } from './exploration.js';
 import { distance, routes, neighbors, tiles } from '../utils/hexCoordinates.js';
 import {
   bases,
+  production,
   blocked,
+  buildStatus,
+  commandUnits,
   cap,
+  damagedRobots,
   effect,
   notify,
   pathsFor,
@@ -15,20 +19,31 @@ import {
   teams,
   turnSeconds,
 } from './startGame.js';
-import { allegiance, heal, resolveAbility, strike } from './resolveAbility.js';
+import {
+  allegiance,
+  heal,
+  repair,
+  resolveAbility,
+  strike,
+} from './resolveAbility.js';
 
 const reserves = ['0,0', '0,-2'];
 const distanceTo = (from, to) => distance(from.at, to.at);
 
 export function income(g, team) {
-  const source = g.sites.filter((s) => s.owner === team);
-  return {
-    alloy: source.reduce(
-      (n, s) => n + { Quarry: 4, Refinery: 7, Fuel: 0 }[s.type],
-      5,
-    ),
-    fuel: source.filter((s) => s.type === 'Fuel').length * 5,
-  };
+  const gain = { alloy: production.Headquarters.amount, fuel: 0 };
+  for (const site of g.sites) {
+    if (site.owner !== team) continue;
+    const { resource, amount } = production[site.type];
+    gain[resource] += amount;
+  }
+  return gain;
+}
+function orderUnit(army, kind) {
+  const { cost, time } = stats[kind];
+  army.alloy -= cost;
+  army.fuel -= time;
+  army.queue = { kind, left: time };
 }
 function produce(g, team) {
   const a = g.armies[team],
@@ -36,18 +51,21 @@ function produce(g, team) {
   a.alloy += gain.alloy;
   a.fuel += gain.fuel;
   const count = g.troops.filter((u) => u.team === team).length;
-  if (count >= cap) return;
+  if (count + (team === g.side ? g.pilots.length : 0) >= cap) return;
   if (a.queue && --a.queue.left <= 0) {
     const occupied = blocked(g);
     const spawn = neighbors(bases[team]).find((at) => !occupied.has(at));
     if (!spawn) {
       a.queue.left = 1;
+      a.queue.blocked = true;
       return;
     }
     g.troops.push(soldier(team + '-r' + ++a.serial, a.queue.kind, team, spawn));
+    if (team === g.side) discover(g, spawn);
     effect(g, spawn, 'Ready', null, 'impact');
     a.queue = null;
   }
+  if (team === g.side) return;
   if (!a.queue && g.troops.filter((u) => u.team === team).length < cap) {
     const order = [
       'Rebel',
@@ -56,14 +74,25 @@ function produce(g, team) {
       'Protectors',
       'Hawk',
       'Railgunner',
+      'Engineer',
     ];
-    const kind = count <= 2 ? 'Rebel' : order[a.serial % order.length];
+    const next = order[a.serial % order.length];
+    // Keep one support specialist in an automated army to avoid repair loops.
+    const duplicate =
+      next === 'Engineer' &&
+      g.troops.some((u) => u.team === team && u.kind === next);
+    const kind = count <= 2 || duplicate ? 'Rebel' : next;
     const { cost, time } = stats[kind];
     if (a.alloy >= cost && a.fuel >= time) {
-      a.alloy -= cost;
-      a.fuel -= time;
-      a.queue = { kind, left: time };
+      orderUnit(a, kind);
     }
+  }
+}
+function claimSite(g, u) {
+  const mine = g.sites.find((s) => s.at === u.at);
+  if (mine && u.team && mine.owner !== u.team) {
+    mine.owner = u.team;
+    effect(g, u.at, u.team + ' secured ' + mine.type, null, 'impact');
   }
 }
 function act(g, u) {
@@ -77,6 +106,15 @@ function act(g, u) {
     hp: g.armies[enemy].hp,
   };
   const spec = stats[u.kind];
+  const patient =
+    u.kind === 'Engineer'
+      ? damagedRobots(g, u).sort(
+          (a, b) =>
+            distanceTo(u, a) - distanceTo(u, b) ||
+            a.hp / stats[a.kind].hp - b.hp / stats[b.kind].hp,
+        )[0]
+      : null;
+  if (patient && repair(g, u, patient.id)) return;
   const inRange = () =>
     [...foes, hq]
       .filter((t) => distanceTo(u, t) <= spec.range)
@@ -103,7 +141,8 @@ function act(g, u) {
   if (retreat) {
     goal = home;
     u.retreated = true;
-  } else if (threatened && distance(u.at, home) < 7) goal = threatened.at;
+  } else if (patient) goal = patient.at;
+  else if (threatened && distance(u.at, home) < 7) goal = threatened.at;
   else if (scout && deposits.length && distanceTo(u, deposits[0]) < 10)
     goal = deposits[0].at;
   else if (closest && distanceTo(u, closest) <= 5 && distanceTo(u, hq) > 4)
@@ -122,18 +161,15 @@ function act(g, u) {
   const stride = Math.min(route.length, spec.speed);
   const from = u.at;
   u.at = route[stride - 1];
-  const mine = g.sites.find((s) => s.at === u.at);
-  if (mine && mine.owner !== u.team) {
-    mine.owner = u.team;
-    effect(g, u.at, u.team + ' secured ' + mine.type, null, 'impact');
-  }
+  claimSite(g, u);
+  if (from !== u.at) u.trail = route.slice(0, stride);
+  if (patient && repair(g, u, patient.id, Math.min(850, 220 * stride))) return;
   const target = inRange();
   if (target && !retreat) strike(g, u, target, Math.min(850, 220 * stride));
   else if (u.kind === 'Protectors') {
     for (const ally of [...g.troops, ...g.pilots])
       if (ally.team === u.team && distanceTo(u, ally) === 1) ally.shield = true;
   }
-  if (from !== u.at) u.trail = route.slice(0, stride);
 }
 // A roster is fixed at the start of the turn. Losses cannot cause a second
 // activation, and newly manufactured units join the following turn.
@@ -151,7 +187,9 @@ function simulate(g, until) {
   while (!g.winner && !g.dead && g.cursor < due) {
     const id = g.order[g.cursor++];
     const unit = g.troops.find((t) => t.id === id);
-    if (unit) act(g, unit);
+    // Manual actions remain spent even when the visitor resigns mid-turn.
+    if (unit && unit.team !== g.side && !unit.moved && !unit.acted)
+      act(g, unit);
   }
   // An interrupted End turn already spent part of the free-running clock.
   // Leave the final tick for production if the last unit dealt the fatal hit.
@@ -168,6 +206,7 @@ function finishTurn(g) {
   for (const unit of [...g.troops, ...g.pilots]) {
     unit.moved = false;
     unit.acted = false;
+    unit.skipped = false;
     unit.shield = false;
   }
   g.turn++;
@@ -193,14 +232,8 @@ function reset(g) {
   next.medals = g.medals;
   next.event = g.event;
   next.notice = g.notice;
-  next.selected = g.selected;
-  next.pilots = g.pilots.map((u) => ({
-    ...u,
-    team: null,
-    acted: false,
-    moved: false,
-    shield: false,
-  }));
+  const [robot] = g.pilots;
+  Object.assign(player(next), { at: robot.at, hp: robot.hp });
   const taken = new Set(next.pilots.map((u) => u.at));
   for (const t of next.troops) {
     if (taken.has(t.at)) {
@@ -230,6 +263,7 @@ function step(g) {
   u.at = g.path.shift();
   discover(g, u.at);
   if (g.side) u.moved = true;
+  if (!g.path.length) claimSite(g, u);
 }
 export function advanceTurn(state, action) {
   if (state.dead) {
@@ -241,10 +275,9 @@ export function advanceTurn(state, action) {
     g.path = [];
     g.effects = [];
     g.selected = 'Breacher';
-    g.pilots = g.pilots.map((u) =>
-      soldier(u.id, u.kind, null, u.kind === 'Breacher' ? '0,0' : '0,-2'),
-    );
-    notify(g, 'Squad recovered at Landing · Neutral');
+    g.pilots = [soldier('Breacher', 'Breacher', null, '0,0')];
+    delete g.reserve;
+    notify(g, 'Breacher recovered at Landing · Neutral');
     return g;
   }
   if (action.type === 'respawn') return state;
@@ -255,6 +288,7 @@ export function advanceTurn(state, action) {
       ...state,
       effects: state.effects.filter((e) => e.id > action.last),
     };
+  if (action.type === 'build' && buildStatus(state, action.kind)) return state;
   const g = structuredClone(state);
   if (action.type === 'resign' && g.side && !g.winner) {
     allegiance(g, null);
@@ -275,6 +309,24 @@ export function advanceTurn(state, action) {
     if (g.dead) return g;
     if (!g.winner && g.side) heal(g, true);
     finishTurn(g);
+  } else if (action.type === 'skip') {
+    const unit = player(g);
+    if (!g.side || unit.acted || g.path.length || action.id !== unit.id)
+      return state;
+    unit.acted = true;
+    unit.skipped = true;
+  } else if (action.type === 'build') {
+    orderUnit(g.armies[g.side], action.kind);
+  } else if (
+    action.type === 'cancelBuild' &&
+    g.side &&
+    g.armies[g.side].queue
+  ) {
+    const army = g.armies[g.side];
+    const { cost, time } = stats[army.queue.kind];
+    army.alloy += cost;
+    army.fuel += time;
+    army.queue = null;
   } else if (action.type === 'step') step(g);
   else if (action.type === 'cancel') g.path = [];
   else if (action.type === 'move') {
@@ -287,8 +339,11 @@ export function advanceTurn(state, action) {
   } else if (action.type === 'visit') {
     visit(g, action.id);
   } else if (action.type === 'select') {
+    const picked = commandUnits(g).find((u) => u.id === action.name);
+    if (!picked) return state;
     g.path = [];
     g.selected = action.name;
+    if (g.troops.includes(picked)) discover(g, picked.at);
   } else if (action.type === 'join') {
     allegiance(g, action.team);
   } else if (action.type === 'ability' && !g.path.length) {

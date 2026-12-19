@@ -66,7 +66,7 @@
     transform: scale(0.88) rotate(40deg);
   }
 }
-.Rebel .launch {
+:is(.Rebel, .Engineer) .launch {
   width: 52px;
   height: 62px;
   left: 25px;
@@ -75,6 +75,7 @@
   animation: hit 0.14s var(--delay) 3;
 }
 .Rebel .travel,
+.Engineer .travel,
 .Railgunner .travel,
 .Protectors .travel {
   width: 17px;
@@ -98,7 +99,24 @@
     left: 100%;
   }
 }
-.Rebel .contact {
+.Repair {
+  --tint: #7ef6b0;
+}
+.Repair .travel,
+.Repair .contact {
+  width: 24px;
+  height: 24px;
+  mask: url('../../assets/game/grid-heal.svg') center/contain no-repeat;
+  filter: none;
+}
+.Repair .travel {
+  animation: fly 0.28s var(--delay) ease-in-out;
+}
+.Repair .contact {
+  width: 40px;
+  height: 40px;
+}
+:is(.Rebel, .Engineer) .contact {
   mask-image: url('../../assets/game/smoke_02.png');
   width: 54px;
   height: 54px;

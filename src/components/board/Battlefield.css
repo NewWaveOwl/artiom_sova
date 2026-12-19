@@ -38,7 +38,7 @@
 .light {
   z-index: 1;
   mix-blend-mode: multiply;
-  background: linear-gradient(100deg, #fff 0%, #ffe6b8 var(--sun-x), #fff 100%);
+  background: linear-gradient(100deg, #fff 0%, #fff9f4 var(--sun-x), #fff 100%);
 }
 .light::before,
 .light::after {
@@ -50,33 +50,21 @@
   opacity: var(--night, 0);
 }
 .light::after {
-  background: #ff9a55;
-  opacity: var(--glow, 0);
+  background: #ffc0ad;
+  opacity: var(--twilight, 0);
 }
-.viewport .world .unit img,
-.troop img,
-.site img,
-.heal-tower img {
+.viewport .world .unit > img,
+.troop > img,
+.site > img,
+.heal-tower > img {
   filter: drop-shadow(var(--shadow-x, 0) var(--shadow-y, 6px) 4px #0b202990);
   transition: filter 1s;
 }
-.viewport .world .unit.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 15px;
-  width: 66px;
-  height: 16px;
-  border-radius: 50%;
-  border: 3px solid #ffcd45;
 
-  z-index: -1;
-}
 .site,
 .troop,
 .heal-tower,
-.pilot-effects,
-.waypoint {
+.pilot-effects {
   position: absolute;
   transition:
     left 0.34s,
@@ -87,34 +75,20 @@
   width: 0;
   height: 0;
 }
-.site img,
-.heal-tower img {
+.site > img,
+.heal-tower > img {
   position: absolute;
   width: 65px;
   left: -32px;
   top: -59px;
   image-rendering: pixelated;
 }
-.site small,
-.troop b,
-.heal-tower b {
-  position: absolute;
-  white-space: nowrap;
-  left: 50%;
-  transform: translateX(-50%);
-  font: bold 12px 'Noto Sans Variable';
-  background: var(--faction);
-  color: #fff;
-  border-radius: 6px;
-  padding: 3px 8px;
-  top: 12px;
-}
-.heal-tower b {
-  background: #007150;
-  font-size: 18px;
 
-  top: 3px;
-  line-height: 19px;
+.heal-tower > .glyph {
+  position: absolute;
+  left: -23px;
+  top: 12px;
+  scale: 0.68;
 }
 .troop {
   transition: none;
@@ -124,29 +98,19 @@
   z-index: 2;
   pointer-events: auto;
 }
-.troop img {
+.troop > img {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
   pointer-events: none;
 }
-.troop::before {
-  content: '';
-  position: absolute;
-  inset: auto 6px -2px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--faction);
-  border: 2px solid #ffffffbb;
-}
+
 .troop.hq {
   width: 96px;
   height: 96px;
   margin: -85px 0 0 -48px;
 }
-.troop b {
-  top: 100%;
-}
+
 .troop::after {
   content: '';
   position: absolute;
@@ -186,33 +150,223 @@
   z-index: 4;
   pointer-events: none;
 }
-.troop meter,
-.pilot-effects meter {
+/* Short Grid Runner plates keep the stepped corners of the HUD hexes. */
+.world,
+.unit {
+  --plate: polygon(
+    18% 0,
+    82% 0,
+    82% 10%,
+    88% 10%,
+    88% 20%,
+    94% 20%,
+    94% 32%,
+    100% 32%,
+    100% 68%,
+    94% 68%,
+    94% 80%,
+    88% 80%,
+    88% 90%,
+    82% 90%,
+    82% 100%,
+    18% 100%,
+    18% 90%,
+    12% 90%,
+    12% 80%,
+    6% 80%,
+    6% 68%,
+    0 68%,
+    0 32%,
+    6% 32%,
+    6% 20%,
+    12% 20%,
+    12% 10%,
+    18% 10%
+  );
+}
+.Blue {
+  --plate-color: var(--grid-blue);
+}
+.Red {
+  --plate-color: var(--grid-red);
+}
+.unit::before,
+.troop:not(.hq)::before {
+  content: '';
   position: absolute;
-  top: -14px;
   left: 50%;
-  translate: -50%;
+  translate: -50% 0;
+  bottom: -2px;
+  width: 64px;
+  height: 18px;
+  background: linear-gradient(
+    to bottom,
+    var(--plate-color, var(--grid-lilac)) 0 23%,
+    var(--faction) 23% 78%,
+    var(--plate-color, var(--grid-lilac)) 78%
+  );
+  clip-path: var(--plate);
+  z-index: -1;
+  pointer-events: none;
+}
+.unit::before {
+  width: 54px;
+  height: 16px;
+  background: var(--plate-color, var(--grid-lilac));
+}
+.unit.active::before {
+  width: 76px;
+  height: 22px;
+  background: #ffcb48;
+}
+.unit.active::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 2px;
+  left: 50%;
+  translate: -50% 0;
+  width: 64px;
+  height: 14px;
+  clip-path: var(--plate);
+  background: var(--plate-color, var(--grid-lilac));
+  pointer-events: none;
+}
+.hp-bar {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50% 0;
+  top: -13px;
   width: 66px;
   height: 12px;
-  --meter: var(--faction, #1d9561);
+  background: var(--grid-lilac);
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% 8px,
+    calc(100% - 2px) 8px,
+    calc(100% - 2px) 10px,
+    calc(100% - 4px) 10px,
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px 10px,
+    2px 10px,
+    2px 8px,
+    0 8px,
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px
+  );
+  padding: 3px;
+  pointer-events: none;
 }
-.pilot-effects meter {
-  top: -102px;
+.hp-bar::before,
+.hp-bar::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: #b2abc4;
 }
-meter::-webkit-meter-bar {
-  background: #28343b;
-  border: 1px solid #eee;
+.hp-bar::after {
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 10px,
+    var(--grid-lilac) 10px 12px
+  );
+  background-position: 1px 0;
 }
-meter::-webkit-meter-optimum-value {
-  background: var(--meter);
+.hp-bar:not([aria-valuenow='0']) > span {
+  display: block;
+  position: relative;
+  height: 100%;
+  min-width: 2px;
+  background: var(--faction);
+  transition: width 0.28s ease;
+}
+.pilot-effects .hp-bar {
+  top: -94px;
+}
+.visitor .hp-bar > span {
+  background: #197252;
+}
+.hq .hp-bar {
+  top: -7px;
+}
+.hq-badge {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50% 0;
+  top: 81px;
+  width: 68px;
+  height: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font:
+    800 15px/1 'Noto Sans Variable',
+    sans-serif;
+  clip-path: var(--plate);
+  background: var(--plate-color);
+  color: var(--ink);
+  pointer-events: none;
+}
+.hq-badge .glyph-small {
+  width: 16px;
+  height: 16px;
+}
+.production {
+  position: absolute;
+  left: 50%;
+  top: -52px;
+  width: 64px;
+  height: 32px;
+  margin: -16px 0 0 -32px;
+  translate: var(--avoid-x, 0px) var(--avoid, 0px);
+  z-index: 1;
+  --icon-fill: var(--plate-color, var(--grid-lilac));
+  color: var(--ink);
+  font:
+    800 22px/1 'Noto Sans Variable',
+    sans-serif;
+}
+.hq .production {
+  top: 23px;
+}
+.site.occupied .production {
+  top: 24px;
+}
+.production-pair {
+  position: absolute;
+  display: flex;
+  top: -7px;
+  left: -14px;
+  scale: 0.7;
+}
+.production-pair .glyph img {
+  width: 26px;
+  height: 26px;
 }
 .waypoint {
-  width: 12px;
-  height: 12px;
+  position: absolute;
   translate: -50% -50%;
-  border-radius: 50%;
-  background: #8bdeff;
-  box-shadow: 0 0 0 2px #123f76;
+  pointer-events: none;
+}
+.waypoint .glyph {
+  scale: calc(0.48 * var(--inverse));
+}
+.waypoint .glyph-arrow img {
+  rotate: var(--heading);
+}
+.waypoint .glyph-flag {
+  scale: calc(0.62 * var(--inverse));
 }
 .float {
   position: absolute;
@@ -257,38 +411,6 @@ meter::-webkit-meter-optimum-value {
 .viewport > output {
   z-index: 3;
 }
-.war-report button {
-  color: white;
-  padding: 9px 14px;
-  border-radius: 9px;
-  font-weight: 700;
-}
-.war-report {
-  padding: 64px 28px 38px;
-}
-.war-report section {
-  margin-top: 16px;
-
-  background: var(--surface);
-  border-radius: 9px;
-  padding: 15px 20px;
-}
-.war-report button {
-  background: var(--faction);
-}
-.war-report h1,
-.war-report h2 {
-  font-family: var(--heading);
-  margin: 12px 0;
-}
-.war-report section h2 {
-  color: var(--faction);
-  margin-top: 0;
-}
-.war-report p {
-  font-size: 15px;
-  line-height: 1.55;
-}
 .viewport.won {
   background: radial-gradient(ellipse at center, #fff9d4, var(--faction));
 }
@@ -296,8 +418,7 @@ meter::-webkit-meter-optimum-value {
   background: var(--faction);
   opacity: 0.22;
 }
-.map .pin,
-.tower-dot {
+.map .pin {
   position: absolute;
   translate: -50% -50%;
   pointer-events: none;
@@ -307,18 +428,10 @@ meter::-webkit-meter-optimum-value {
   width: 11px;
   height: 11px;
 }
-.tower-dot {
-  background: #007150;
-  color: white;
-  font: bold 14px/16px sans-serif;
-  width: 18px;
-  height: 18px;
-  text-align: center;
-}
 .viewport .world {
   z-index: 0;
 }
-.viewport .troop img {
+.viewport .troop > img {
   position: relative;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -328,7 +441,7 @@ meter::-webkit-meter-optimum-value {
   }
 }
 
-.world:has(.orbit) .float {
+.viewport:has(.orbit) .float {
   translate: calc(
       var(--side) * max(0px, var(--clearance) * var(--inverse) - var(--gap)) +
         var(--offset)
@@ -338,4 +451,13 @@ meter::-webkit-meter-optimum-value {
 .float {
   translate: var(--offset) var(--lane);
   transition: translate 0.18s;
+}
+
+.world .pilot-effects,
+.world .troop {
+  left: 0;
+  top: 0;
+}
+.world .pilot-effects {
+  transition: transform 0.32s;
 }

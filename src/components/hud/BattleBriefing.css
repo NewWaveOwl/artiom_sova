@@ -1,0 +1,141 @@
+.viewport[data-briefing] :is(.world, .action-layer) {
+  transition: transform 0.68s cubic-bezier(0.45, 0, 0.18, 1);
+}
+.viewport[data-briefing='attack'] :is(.world, .action-layer) {
+  transition-duration: 1s;
+}
+.viewport[data-briefing] .world :is(.unit.active, .objective) {
+  animation: none;
+  z-index: 8;
+}
+.viewport[data-briefing] .production {
+  visibility: hidden;
+}
+.viewport[data-briefing]
+  .world
+  :is(.unit:not(.active), .troop:not(.objective)) {
+  opacity: 0.52;
+}
+.briefing-marker {
+  position: absolute;
+  transform: scale(var(--inverse));
+}
+.briefing-marker .glyph {
+  position: absolute;
+  left: calc(48px * var(--zoom) - 10px);
+  bottom: calc(57px * var(--zoom));
+  animation: show-ability 0.36s 0.3s both;
+}
+[data-briefing='attack'] .briefing-marker .glyph {
+  left: -23px;
+  bottom: calc(90px * var(--zoom));
+  animation-delay: 0.66s;
+}
+@keyframes show-ability {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.35);
+  }
+}
+dialog.battle-briefing {
+  position: fixed;
+  inset: auto 0 max(20px, env(safe-area-inset-bottom));
+  margin: auto;
+  width: min(402px, 100% - 24px);
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+  background: var(--surface);
+  border-radius: 12px;
+  animation: briefing-in 0.26s ease-out;
+}
+@keyframes briefing-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.battle-briefing::backdrop {
+  background: rgb(18 44 53 / 0.14);
+}
+.briefing-copy {
+  padding: 18px 20px 12px;
+}
+.briefing-copy header,
+.battle-briefing footer,
+.briefing-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.briefing-copy header {
+  color: var(--faction);
+  font-size: 13px;
+  font-weight: 750;
+}
+.briefing-copy header > span:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.briefing-copy h2 {
+  font: 680 22px/1.2 var(--heading);
+  margin: 10px 0 6px;
+}
+.briefing-copy p {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0;
+}
+.briefing-copy strong {
+  white-space: nowrap;
+}
+.briefing-copy strong .glyph-small {
+  vertical-align: middle;
+}
+.battle-briefing footer {
+  padding: 0 16px 14px;
+  justify-content: space-between;
+}
+.battle-briefing footer button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.briefing-next {
+  background: var(--grid-lilac);
+}
+.briefing-skip {
+  color: var(--muted);
+}
+@media (max-height: 520px) and (min-width: 500px) {
+  dialog.battle-briefing {
+    inset: 0;
+    width: min(44vw, 380px);
+  }
+  dialog.battle-briefing[data-dock='left'] {
+    margin-left: max(12px, env(safe-area-inset-left));
+  }
+  dialog.battle-briefing[data-dock='right'] {
+    margin-right: max(12px, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 360px), (max-height: 540px) {
+  .briefing-copy {
+    padding: 12px;
+  }
+  .briefing-copy h2 {
+    font-size: 19px;
+    margin: 5px 0;
+  }
+  .briefing-copy p {
+    font-size: 14px;
+  }
+  .battle-briefing footer {
+    padding: 0 10px 10px;
+  }
+  .battle-briefing footer button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}

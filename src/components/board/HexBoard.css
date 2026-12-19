@@ -4,31 +4,91 @@
   overflow: clip;
   touch-action: none;
 }
-.world {
+.pixi-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.viewport[data-renderer='pixi'] :is(.map-land, .map-fog) {
+  display: none;
+}
+.world img[data-drawn] {
+  opacity: 0 !important;
+  filter: none !important;
+  mask-image: none;
+}
+.world :is(.troop, .unit, .beacon, .heal-tower):has(> img[data-drawn])::before,
+.world .unit.active:has(> img[data-drawn])::after {
+  content: none;
+}
+.viewport[data-mobile][data-dragging] :is(.world, .action-layer) {
+  will-change: transform;
+}
+.viewport[data-paused]
+  .world
+  :is(
+    .cloud,
+    .mist,
+    .reflection,
+    .swamp,
+    .unit,
+    .tower-light,
+    .production-pair
+  ),
+.viewport[data-paused] .world :is(.beacon, .heal-tower, .unit)::before {
+  animation-play-state: paused !important;
+}
+.world,
+.action-layer {
   position: absolute;
   left: 50%;
   top: 50%;
   transform-origin: 0 0;
   transition: transform 0.3s ease;
 }
+/* Follow the map camera above the day/night tint and below the fixed HUD. */
+.action-layer {
+  z-index: 2;
+  pointer-events: none;
+}
 .unit {
   position: absolute;
   width: 96px;
   height: 96px;
   margin: -84px 0 0 -48px;
-  transition:
-    left 0.32s,
-    top 0.32s;
+  left: 0;
+  top: 0;
+  transition: transform 0.32s;
   z-index: 3;
 }
-.unit img {
+.unit > img {
   width: 100%;
   image-rendering: pixelated;
   pointer-events: none;
 }
+.unit.repair-target {
+  z-index: 7;
+  background: #88edc652;
+  outline: 2px solid #087658;
+  border-radius: 12px;
+}
+.unit.repair-target:is(:hover, :focus-visible) {
+  background: #88edc692;
+}
+.repair-target .glyph-heal {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  background: #bcf4d9;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  pointer-events: none;
+}
 .active {
-  background: url('../../assets/game/ActiveUnitRing.svg') center bottom / 70px
-    20px no-repeat;
   animation: spawn 0.45s ease-out;
 }
 @keyframes spawn {
@@ -44,15 +104,17 @@
 .tile-tint path {
   stroke-linejoin: round;
   stroke: #123f76;
-  stroke-width: 2.3;
+  stroke-width: 1.4;
+  stroke-opacity: 0.46;
   fill: #249cff;
-  fill-opacity: 0.33;
+  fill-opacity: 0.15;
+  transition: opacity 0.26s ease;
 }
 .tile-tint .healing {
   fill: #39d579;
   stroke: #073d24;
-  fill-opacity: 0.43;
-  stroke-width: 2.8;
+  fill-opacity: 0.17;
+  stroke-width: 1.5;
 }
 .hex {
   position: absolute;
@@ -61,17 +123,16 @@
   transform: translate(-50%, -50%);
   clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
   z-index: 4;
+  transition: background-color 0.18s;
 }
 .hex:hover,
 .hex:focus-visible {
-  background: radial-gradient(#8bdeff55, #208cffa6);
+  background-color: #70bdff32;
 }
 .unit:not(.active) {
   width: 80px;
   height: 80px;
   margin: -71px 0 0 -40px;
-  background: url('../../assets/game/WingmateBase.svg') center bottom/48px 12px
-    no-repeat;
 }
 .shield {
   position: absolute;
@@ -146,16 +207,126 @@ output:not(:empty) {
   }
 }
 
-.power-on span {
-  display: block;
-  color: var(--ink);
+.power-on > span {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 17px);
+  translate: -50% 0;
   white-space: nowrap;
+  font-size: 15px;
   font-weight: 650;
   transform: scale(var(--inverse));
-  margin-top: 10px;
+  color: var(--ink);
+}
+.viewport[data-guide='orbit'] :is(.world, .action-layer) {
+  transition-duration: 0.66s;
+}
+.viewport[data-guide] .unit.active {
+  animation: none;
+}
+.viewport .hex.route-goal {
+  background: #82cfff40;
+}
+.route-goal::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--grid-blue);
+  clip-path: polygon(
+    0 50%,
+    25% 0,
+    75% 0,
+    100% 50%,
+    75% 100%,
+    25% 100%,
+    0 50%,
+    4% 50%,
+    27% 96%,
+    73% 96%,
+    96% 50%,
+    73% 4%,
+    27% 4%,
+    4% 50%
+  );
+}
+.hex.route-goal:focus-visible::after {
+  display: none;
+}
+.vault-cue {
+  position: absolute;
+  transform: scale(var(--inverse));
+  pointer-events: none;
+}
+.vault-cue button,
+.hint-action::after {
+  display: block;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 12px 11px;
+  color: var(--surface);
+  background: var(--ink);
+  font:
+    650 14px/1.2 'Noto Sans Variable',
+    sans-serif;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(50% + 6px) calc(100% - 6px),
+    50% 100%,
+    calc(50% - 6px) calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+  white-space: nowrap;
+}
+.vault-cue button {
+  pointer-events: auto;
+  bottom: calc(56px * var(--zoom));
+  animation: show-cue 0.24s 0.17s both;
+}
+.hint-action::after {
+  content: attr(data-hint);
+  bottom: calc(100% + 5px);
+  animation: show-cue 0.22s 0.8s both;
+}
+.orbit .map-control.hint-action {
+  margin-top: -9px;
+}
+.orbit .hint-action .glyph {
+  --icon-fill: var(--grid-blue);
+}
+.orbit[inert] .hint-action::after {
+  display: none;
+}
+@keyframes show-cue {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-height: 520px) {
+  .viewport[data-guide] .orbit {
+    bottom: calc(62px * var(--zoom));
+    height: 60px;
+  }
+  .viewport[data-guide] .orbit .hint-action {
+    margin-top: -8px;
+  }
+  .viewport[data-guide] .hint-action::after {
+    bottom: auto;
+    top: 100%;
+    padding: 5px 9px;
+    clip-path: none;
+    border-radius: 5px;
+  }
 }
 .hex:focus-visible {
-  background: #56b8ff99;
+  background-color: #56b8ff46;
   outline: 0;
 }
 .hex:focus-visible::after {
@@ -168,20 +339,51 @@ output:not(:empty) {
 .world .beacon b {
   translate: 0 var(--avoid, 0px);
 }
-.tile-tint path {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    opacity 0.19s,
-    scale 0.19s;
-}
 .tile-tint path.faded {
   opacity: 0;
-  scale: 0.96;
 }
 @starting-style {
   .tile-tint path {
     opacity: 0;
-    scale: 0.96;
+  }
+}
+
+/* A single, directly actionable folder as soon as the selected robot reaches a vault. */
+.viewport .arrival {
+  position: absolute;
+  left: -23px;
+  bottom: calc(88px * var(--zoom));
+  transition: transform 0.16s ease-out;
+}
+/* Stay beside the robot until the last ability has finished collapsing. */
+@media (height > 450px) {
+  .viewport .orbit + .arrival {
+    transform: translate(
+      calc(48px * var(--zoom) + 28px),
+      calc(52px * var(--zoom) + 23px)
+    );
+  }
+}
+.arrival.hint-action .glyph {
+  --icon-fill: var(--grid-blue);
+}
+.arrival.hint-action::after {
+  animation: none;
+}
+.viewport[data-guide] .unit:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.viewport[data-guide] .orbit button:disabled {
+  opacity: 0.4;
+}
+@media (max-height: 450px) {
+  .viewport .arrival {
+    left: calc(52px * var(--zoom));
+    bottom: calc(36px * var(--zoom) - 23px);
+  }
+  .viewport[data-guide] .arrival.hint-action::after {
+    top: auto;
+    bottom: 100%;
   }
 }

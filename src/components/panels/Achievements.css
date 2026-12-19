@@ -1,0 +1,99 @@
+dialog .achievements {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 24px clamp(14px, 4vw, 26px);
+}
+.achievements h1 {
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.achievements p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.achievements ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.achievements li,
+.join-teams button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(14px, 3.7vw, 16px);
+  padding: 6px 14px 6px 6px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+.achievements li {
+  background: var(--surface);
+}
+.achievements li > [role='img'] {
+  margin-left: auto;
+  display: grid;
+}
+.achievements li[data-earned='false'] {
+  color: var(--muted);
+  background: #ffffff66;
+}
+.achievements li[data-earned='false'] .glyph {
+  --icon-fill: #dbe5e5;
+}
+.achievements li[data-earned='false'] img {
+  opacity: 0.55;
+}
+.achievements li[data-earned='true'] [role='img'] {
+  background: #abe5c8;
+  padding: 3px;
+  border-radius: 50%;
+}
+.join-teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 24px;
+  justify-content: space-between;
+}
+.join-teams button {
+  padding: 0;
+  gap: 5px;
+}
+
+.progress-reset {
+  margin-top: auto;
+  padding-top: 28px;
+  scroll-margin-bottom: 18px;
+}
+.progress-reset button {
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  border-radius: 7px;
+  padding: 8px 14px;
+}
+.progress-reset > button {
+  color: #912b39;
+  background: none;
+  padding-inline: 0;
+}
+.progress-reset [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.progress-reset p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 4px;
+}
+.progress-reset .confirm-reset {
+  background: #912b39;
+  color: white;
+}

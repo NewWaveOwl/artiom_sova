@@ -1,6 +1,7 @@
 .landing {
   position: absolute;
   inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -9,9 +10,11 @@
   color: var(--ink);
   --focus: var(--blue);
 }
-.landing img {
+.landing-owl {
   width: clamp(78px, 14dvh, 116px);
-  height: auto;
+  position: relative;
+  aspect-ratio: 1;
+  flex: none;
 }
 .landing h1 {
   margin: clamp(20px, 6.5dvh, 60px) 0 clamp(18px, 4dvh, 36px);
@@ -39,4 +42,128 @@
 }
 .landing button:hover kbd {
   background: #1922a4;
+}
+
+.key-prompt {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.tap-prompt {
+  display: none;
+}
+@media (pointer: coarse),
+  (max-width: 700px),
+  (max-height: 520px) and (max-width: 960px) {
+  .key-prompt {
+    display: none;
+  }
+  .tap-prompt {
+    display: inline-block;
+  }
+  :is(.landing, .death-screen) .tap-prompt {
+    color: white;
+    background: var(--blue);
+    padding: 13px 25px;
+    border-radius: 8px;
+    font-weight: 650;
+  }
+  .landing button:active .tap-prompt {
+    translate: 0 2px;
+  }
+  .landing h1 {
+    margin: clamp(14px, 4dvh, 34px) 0 clamp(14px, 3dvh, 25px);
+  }
+  .landing-owl {
+    width: clamp(66px, 25vw, 108px);
+  }
+}
+@media (max-height: 410px) {
+  .landing-owl {
+    width: 64px;
+  }
+  .landing h1 {
+    margin: 10px 0;
+  }
+}
+
+.landing-owl img {
+  display: block;
+  width: 100%;
+}
+.assembly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.assembly i {
+  position: absolute;
+  left: calc(50% - 7.5px);
+  top: calc(50% - 7px);
+  width: 15px;
+  height: 14px;
+  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+  background: #6564db;
+  transform: rotate(var(--angle)) translateX(59px)
+    rotate(calc(-1 * var(--angle)));
+}
+.assembly i:nth-child(even) {
+  background: #ad94eb;
+}
+.landing[data-assemble] :is(h1, button) {
+  opacity: 0;
+  transition: opacity 0.1s;
+  pointer-events: none;
+}
+.landing[data-assemble] .landing-owl {
+  transform: translateY(var(--owl-lift));
+  transition: transform 0.24s 0.06s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.landing[data-assemble]:not([data-reveal]) .assembly {
+  animation: assembly-pulse 0.7s 0.46s ease-in-out infinite alternate;
+}
+@keyframes assembly-pulse {
+  to {
+    transform: scale(1.08);
+  }
+}
+.landing .assembly i {
+  animation: assemble-hex 0.2s var(--delay) cubic-bezier(0.2, 0.8, 0.3, 1)
+    backwards;
+}
+@keyframes assemble-hex {
+  from {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(114px)
+      rotate(calc(-1 * var(--angle))) scale(0);
+  }
+}
+.landing[data-reveal] {
+  animation: reveal-board 0.68s ease-out both;
+}
+.landing[data-reveal] .assembly {
+  animation: fold-hex 0.68s ease-in both;
+}
+@keyframes fold-hex {
+  0%,
+  66% {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.56);
+  }
+}
+@keyframes reveal-board {
+  0%,
+  61% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing[data-assemble] :is(h1, button) {
+    visibility: hidden;
+  }
 }

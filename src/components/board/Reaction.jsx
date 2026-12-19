@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { MapScene } from './MapArt';
 import { point } from '../../utils/hexCoordinates';
 import './Reaction.css';
 
@@ -6,6 +7,8 @@ const strikes = {
   Breacher: 230,
   Hawk: 190,
   Rebel: 160,
+  Engineer: 160,
+  Repair: 280,
   Protectors: 340,
   Railgunner: 400,
   Sunlight: 430,
@@ -13,6 +16,7 @@ const strikes = {
   Displace: 200,
 };
 export default function Reaction({ event, lane, anchor }) {
+  const scene = useContext(MapScene);
   const { from, at, weapon, text, kind, delay } = event;
   const slot = useRef(lane).current;
   const root = useRef(null);
@@ -31,7 +35,9 @@ export default function Reaction({ event, lane, anchor }) {
   useEffect(() => {
     if (
       !from ||
-      !['Breacher', 'Hawk', 'Rebel', 'Railgunner'].includes(weapon) ||
+      !['Breacher', 'Hawk', 'Rebel', 'Engineer', 'Railgunner'].includes(
+        weapon,
+      ) ||
       matchMedia('(prefers-reduced-motion: reduce)').matches
     )
       return;
@@ -56,6 +62,7 @@ export default function Reaction({ event, lane, anchor }) {
       ],
       { duration: contact * 2, delay, easing: 'ease-in-out' },
     );
+    scene?.track(source, contact * 2 + (delay || 0));
     return () => motion.cancel();
   }, [event.id]);
   return (

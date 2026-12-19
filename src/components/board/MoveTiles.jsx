@@ -8,14 +8,22 @@ const directions = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
 };
-export default function MoveTiles({ game, allowed, center, move }) {
-  const [selected, select] = useState(allowed[0]);
+export default function MoveTiles({
+  game,
+  allowed,
+  center,
+  move,
+  destination,
+  compact,
+}) {
+  const [selected, select] = useState(destination?.id ?? allowed[0]);
   const current = allowed.includes(selected) ? selected : allowed[0];
   const ref = useRef(null);
   useLayoutEffect(() => {
     if (!current) return;
     ref.current?.focus({ preventScroll: true });
-    if (ref.current?.matches(':focus-visible')) center(current);
+    if (current !== destination?.id && ref.current?.matches(':focus-visible'))
+      center(current);
   }, [current]);
   function navigate(e) {
     const direction = directions[e.key];
@@ -40,14 +48,25 @@ export default function MoveTiles({ game, allowed, center, move }) {
     }
     if (next) select(next);
   }
-  return allowed.map((id) => (
+  // Touch uses the board's tile hit test. Keep the keyboard cursor and
+  // guided target as real buttons without mounting the entire grid.
+  const buttons = compact
+    ? allowed.filter((id) => id === current || id === destination?.id)
+    : allowed;
+  return buttons.map((id) => (
     <button
       key={id}
       ref={current === id ? ref : null}
       tabIndex={id === current ? 0 : -1}
-      className={inSight(game, id) ? 'hex' : 'hex distant'}
+      className={
+        id === destination?.id
+          ? 'hex route-goal'
+          : inSight(game, id)
+            ? 'hex'
+            : 'hex distant'
+      }
       style={point(id)}
-      aria-label={'Move to ' + id}
+      aria-label={'Move to ' + (id === destination?.id ? destination.name : id)}
       aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape"
       onKeyDown={navigate}
       onClick={() => move(id)}

@@ -1,0 +1,36 @@
+.tower-light {
+  position: absolute;
+  width: 240px;
+  height: 150px;
+  left: -120px;
+  top: -75px;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--tower-light);
+}
+.tower-spark {
+  fill: currentColor;
+  transform: rotate(var(--tower-angle));
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.tower-light ellipse {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+  transform: scale(calc(1 + 1.2 * var(--tower-progress)));
+  opacity: calc(0.52 * (1 - var(--tower-progress)));
+}
+.viewport .tower-spark {
+  transition: transform 1s linear;
+}
+.viewport .tower-light ellipse {
+  transition:
+    transform var(--ripple-duration) linear,
+    opacity var(--ripple-duration) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewport .tower-light {
+    display: none;
+  }
+}

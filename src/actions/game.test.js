@@ -1,5 +1,12 @@
-import { restore, saveExploration } from './exploration.js';
-import { constrain } from '../utils/cameraBounds.js';
+import {
+  restore,
+  saveExploration,
+  resetProgress,
+  wakeKey,
+  medalKey,
+  visit,
+} from './exploration.js';
+import { constrain, contactFrame, gestureView } from '../utils/cameraBounds.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
@@ -7,6 +14,8 @@ import {
   hex,
   neighbors,
   point,
+  tileAt,
+  placement,
   terrain,
   tiles,
   routes,
@@ -14,7 +23,10 @@ import {
 } from '../utils/hexCoordinates.js';
 import {
   startGame,
+  closestVault,
+  vaultAtPlayer,
   inSight,
+  visibleProduction,
   effect,
   soldier,
   player,
@@ -165,7 +177,7 @@ test('Displace uses a legal unoccupied hex and Shield protects an adjacent ally'
   assert.ok(next(g, 'end').pilots.every((u) => !u.shield));
 });
 test('only visitor units adjacent to a tower heal, with no stacking or overheal', () => {
-  const g = structuredClone(game);
+  const g = next(game, 'join', { team: 'Blue' });
   const p = player(g);
   p.at = neighbors(towers[0])[0];
   p.hp = 50;
@@ -183,7 +195,7 @@ test('only visitor units adjacent to a tower heal, with no stacking or overheal'
   assert.equal(p.hp, 160);
   assert.deepEqual(g.medals, ['rescue']);
 });
-test('the visitor respawns safely as a neutral squad', () => {
+test('the visitor respawns safely as Breacher alone', () => {
   let g = next(game, 'join', { team: 'Blue' });
   player(g).hp = 1;
   strike(
@@ -223,6 +235,8 @@ test('winning side takes all sites, then both original squads restart after six 
   assert.equal(fresh.round, 2);
   assert.equal(fresh.troops.length, 8);
   assert.equal(fresh.side, null);
+  assert.equal(fresh.selected, 'Breacher');
+  assert.deepEqual(fresh.pilots, game.pilots);
   assert.ok(fresh.troops.every((t) => t.founder));
   assert.deepEqual(fresh.medals, ['Blue', 'ally']);
   fresh.armies.Red.hp = 1;
@@ -249,8 +263,9 @@ test('autonomous battles end without targeting neutral visitors or occupying vau
   assert.equal(g.round, 3);
   assert.ok(g.medals.includes('observer'));
 });
-test('fog follows both visitors and conceals distant positions until victory', () => {
-  const g = structuredClone(game);
+test('fog follows only the deployed robots and conceals distant positions until victory', () => {
+  assert.ok(!inSight(game, '-2,-6'));
+  const g = next(game, 'join', { team: 'Red' });
   assert.ok(inSight(g, '0,0'));
   assert.ok(inSight(g, '-2,-6'));
   assert.ok(!inSight(g, bases.Red));
@@ -371,12 +386,9 @@ test('a lethal hit interrupts the army turn and respawn preserves exploration an
 });
 
 test('Shield requires a side, costs one action and halves the next strike', () => {
-  let g = next(game, 'select', { name: 'Protectors' });
-  player(g).at = '1,-1';
-  g = next(g, 'ability', { mode: 'shield' });
-  assert.match(g.message, /join/i);
-  assert.ok(!g.pilots[0].shield && !player(g).acted);
-  g = next(g, 'join', { team: 'Blue' });
+  assert.deepEqual(next(game, 'ability', { mode: 'shield' }), game);
+  let g = next(game, 'join', { team: 'Blue' });
+  g = next(g, 'select', { name: 'Protectors' });
   g = next(g, 'ability', { mode: 'shield' });
   assert.ok(player(g).acted);
   assert.deepEqual(next(g, 'ability', { mode: 'shield' }), g);
@@ -425,4 +437,191 @@ test('a fatal last activation still finishes production on the next free tick', 
   assert.equal(after.turn, g.turn + 1);
   assert.equal(after.cursor, 0);
   assert.equal(after.second, 0);
+});
+
+test('reset clears discoveries, vault history, achievements and activation only', () => {
+  const data = new Map([
+    [wakeKey, '1'],
+    [medalKey, '["Blue"]'],
+    ['other', 'untouched'],
+  ]);
+  const storage = {
+    getItem: (key) => data.get(key),
+    setItem: (key, value) => data.set(key, value),
+    removeItem: (key) => data.delete(key),
+  };
+  const run = startGame(vaults);
+  const far = vaults.find((v) => !run.explored.has(v.id));
+  visit(run, far.id);
+  saveExploration(run, storage);
+  assert.ok(restore(startGame(vaults), storage).visited.has(far.id));
+  resetProgress(storage);
+  assert.deepEqual([...data], [['other', 'untouched']]);
+  const fresh = restore(startGame(vaults), storage);
+  assert.equal(fresh.visited.size, 0);
+  assert.deepEqual(fresh.explored, game.explored);
+  assert.doesNotThrow(() =>
+    resetProgress({
+      removeItem() {
+        throw Error('Storage blocked');
+      },
+    }),
+  );
+});
+
+test('only combatants see per-turn output on discovered buildings', () => {
+  const run = startGame(vaults);
+  const hq = { at: bases.Blue, type: 'Headquarters' };
+  const [quarry, fuel, refinery] = run.sites;
+  for (const s of [hq, quarry, fuel, refinery]) run.explored.add(s.at);
+  assert.equal(visibleProduction(run, quarry), null);
+  for (const team of teams) {
+    const joined = advanceTurn(run, { type: 'join', team });
+    assert.equal(visibleProduction(joined, joined.sites[3]), null);
+    assert.deepEqual(visibleProduction(joined, hq), {
+      resource: 'alloy',
+      amount: 5,
+    });
+    assert.deepEqual(visibleProduction(joined, quarry), {
+      resource: 'alloy',
+      amount: 4,
+    });
+    assert.deepEqual(visibleProduction(joined, refinery), {
+      resource: 'alloy',
+      amount: 7,
+    });
+    assert.deepEqual(visibleProduction(joined, fuel), {
+      resource: 'fuel',
+      amount: 5,
+    });
+    assert.equal(
+      visibleProduction(advanceTurn(joined, { type: 'resign' }), hq),
+      null,
+    );
+    assert.equal(visibleProduction({ ...joined, winner: team }, quarry), null);
+  }
+});
+
+test('neutral play has just Breacher and joining or resigning changes the roster safely', () => {
+  assert.deepEqual(
+    game.pilots.map((p) => p.kind),
+    ['Breacher'],
+  );
+  assert.equal(next(game, 'select', { name: 'Protectors' }), game);
+  assert.ok(pathsFor(game).has('0,-2'));
+  for (const team of teams) {
+    const exploring = next(game, 'move', { at: '0,-2' });
+    const joined = next(exploring, 'join', { team });
+    assert.equal(joined.pilots.length, 2);
+    const support = joined.pilots[1];
+    assert.equal(support.team, team);
+    assert.equal(distance(support.at, player(joined).at), 1);
+    assert.ok(!blocked(exploring).has(support.at));
+    assert.ok(!joined.beacons.includes(support.at));
+    support.hp = 42;
+    support.acted = true;
+    const selected = next(joined, 'select', { name: 'Protectors' });
+    const neutral = next(selected, 'resign');
+    assert.equal(neutral.selected, 'Breacher');
+    assert.deepEqual(neutral.pilots, exploring.pilots);
+    assert.ok(!blocked(neutral).has(support.at));
+    const rejoined = next(neutral, 'join', { team });
+    assert.equal(rejoined.pilots[1].hp, 42);
+    assert.ok(rejoined.pilots[1].acted);
+  }
+});
+
+test('the first walkthrough points at the nearest accessible vault', () => {
+  const g = startGame(vaults);
+  const goal = closestVault(g, vaults);
+  assert.equal(goal.name, 'New Dawn');
+  assert.deepEqual(pathsFor(g).get(goal.id), ['1,-1', '2,-2']);
+  let moving = next(g, 'move', { at: goal.id });
+  while (moving.path.length) moving = next(moving, 'step');
+  assert.equal(player(moving).at, goal.id);
+  assert.ok(next(moving, 'visit', { id: goal.id }).visited.has(goal.id));
+  g.troops[0].at = goal.id;
+  assert.notEqual(closestVault(g, vaults)?.id, goal.id);
+  assert.equal(closestVault(g, [goal]), null);
+});
+test('pinching keeps the map point under the fingers and lifting one resumes panning', () => {
+  const size = [390, 844];
+  const view = constrain({ left: 10, top: 20, scale: 1 }, ...size);
+  const from = contactFrame([
+    { x: -40, y: 20 },
+    { x: 60, y: 20 },
+  ]);
+  const to = contactFrame([
+    { x: 20, y: -45 },
+    { x: 20, y: 105 },
+  ]);
+  const zoomed = gestureView(view, from, to, ...size);
+  assert.equal(zoomed.scale, 1.5);
+  assert.equal(zoomed.left + to.x / zoomed.scale, 20);
+  assert.equal(zoomed.top + to.y / zoomed.scale, 40);
+  const finger = contactFrame([{ x: 20, y: 105 }]);
+  assert.deepEqual(gestureView(zoomed, finger, finger, ...size), zoomed);
+  const moved = gestureView(
+    zoomed,
+    finger,
+    contactFrame([{ x: 50, y: 60 }]),
+    ...size,
+  );
+  assert.equal(moved.scale, zoomed.scale);
+  assert.ok(Math.abs(moved.left - zoomed.left + 20) < 1e-6);
+  assert.equal(moved.top, zoomed.top + 30);
+  assert.equal(
+    gestureView(view, from, { ...to, span: 600 }, ...size).scale,
+    view.maxScale,
+  );
+  assert.equal(
+    gestureView(view, from, { ...to, span: 2 }, ...size).scale,
+    view.minScale,
+  );
+});
+
+test('mobile taps resolve to the drawn tile across both column offsets', () => {
+  for (const id of tiles) {
+    const { left, top } = point(id);
+    assert.equal(tileAt(left, top), id);
+    assert.deepEqual(placement(id), {
+      transform: 'translate(' + left + 'px,' + top + 'px)',
+    });
+    for (const next of neighbors(id)) {
+      const b = point(next);
+      const along = (f) =>
+        tileAt(left + (b.left - left) * f, top + (b.top - top) * f);
+      assert.equal(along(0.49), id);
+      assert.equal(along(0.51), next);
+    }
+  }
+  assert.equal(tileAt(-2000, 1400), undefined);
+});
+
+test('the vault action follows every step, including consecutive vaults mid-route', () => {
+  let g = next(startGame(vaults), 'move', { at: '-4,-6' });
+  while (g.path.length > 1) g = next(g, 'step');
+  assert.equal(player(g).at, '-3,-5');
+  assert.equal(g.path.length, 1);
+  assert.equal(vaultAtPlayer(g, vaults).name, 'Interface design');
+  const opened = next(g, 'visit', { id: vaultAtPlayer(g, vaults).id });
+  assert.ok(opened.visited.has('-3,-5'));
+  assert.deepEqual(opened.path, g.path);
+  assert.equal(
+    vaultAtPlayer(next(g, 'cancel'), vaults).name,
+    'Interface design',
+  );
+  const arrival = next(opened, 'step');
+  assert.equal(vaultAtPlayer(arrival, vaults).name, 'JAC Hacks');
+  assert.equal(vaultAtPlayer({ ...arrival, dead: true }, vaults), undefined);
+  assert.equal(
+    vaultAtPlayer({ ...arrival, winner: 'Blue' }, vaults),
+    undefined,
+  );
+  const back = next(arrival, 'move', { at: '-3,-5' });
+  assert.equal(vaultAtPlayer(back, vaults).name, 'Interface design');
+  assert.equal(
+    vaultAtPlayer(next(back, 'move', { at: '-2,-4' }), vaults),
+    undefined,
+  );
 });

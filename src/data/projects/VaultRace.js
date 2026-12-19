@@ -4,9 +4,9 @@ export default {
   color: '#031D44',
   accent: '#C8E3F4',
   category: 'Action platformer',
-  stack: 'JavaScript / HTML5 Canvas',
+  stack: 'JavaScript / HTML5 Canvas / Level design / Ability systems',
   description:
-    'Steal the Golden Box and reach the roof before your robot runs out of power.',
+    'I designed multiple paths from the vault to the roof and programmed the robot’s abilities. Players can swap parts to see through walls, grapple onto platforms or disable enemies with an EMP.',
   links: { 'Play on itch.io': 'https://newwaveowl.itch.io/vault-race' },
   images: ['VaultRace.png'],
   number: 2,

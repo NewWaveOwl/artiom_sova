@@ -1,4 +1,6 @@
 import { Glyph } from './hud/Control';
+import LoadingStudy from './LoadingStudy';
+import DayStudy from './DayStudy';
 import Death from './hud/Death';
 import { useEffect, useState } from 'react';
 import Terrain from './board/Terrain';
@@ -17,7 +19,9 @@ const drops = [
   'Center reveal · Text only',
 ];
 const tab = () =>
-  ['achievements', 'death', 'icons'].includes(location.hash.slice(1))
+  ['achievements', 'death', 'icons', 'daylight', 'loading'].includes(
+    location.hash.slice(1),
+  )
     ? location.hash.slice(1)
     : 'actions';
 export default function MotionPreview() {
@@ -49,7 +53,7 @@ export default function MotionPreview() {
     replay((n) => n + 1);
   };
   useEffect(() => {
-    if (actions || death || icons) return;
+    if (screen !== 'achievements') return;
     const timeout = setTimeout(
       () => display(false),
       team === 'Recovery' ? 4400 : 6000,
@@ -69,7 +73,14 @@ export default function MotionPreview() {
       <div className="motion-header">
         <a href={import.meta.env.BASE_URL.replace(/\/?$/, '/')}>← Portfolio</a>
         <nav>
-          {['Actions', 'Achievements', 'Death', 'Icons'].map((name) => (
+          {[
+            'Actions',
+            'Achievements',
+            'Death',
+            'Icons',
+            'Daylight',
+            'Loading',
+          ].map((name) => (
             <button
               key={name}
               aria-pressed={screen === name.toLowerCase()}
@@ -84,7 +95,11 @@ export default function MotionPreview() {
           ))}
         </nav>
       </div>
-      {icons ? (
+      {screen === 'loading' ? (
+        <LoadingStudy key={run} />
+      ) : screen === 'daylight' ? (
+        <DayStudy />
+      ) : icons ? (
         <ColorStudy />
       ) : (
         <>
@@ -104,7 +119,9 @@ export default function MotionPreview() {
                   mode={open ? 'orbit' : 'idle'}
                   unit={{ kind, at: '0,0' }}
                   command={play}
-                  select={select}
+                  swap={() =>
+                    select(kind === 'Breacher' ? 'Protectors' : 'Breacher')
+                  }
                   motion={motion}
                 />
               )}
@@ -189,29 +206,68 @@ export default function MotionPreview() {
 }
 
 const colors = [
+  ['Lilac', '#E8E1F6'],
+  ['Sand', '#F5E8C9'],
   ['Pale mint', '#D9EFEC'],
   ['Sea glass', '#BFE5DD'],
   ['Ice blue', '#DCEBFF'],
-  ['Sand', '#F5E8C9'],
-  ['Lilac', '#E8E1F6'],
 ];
+
+function SampleIcons({ icons }) {
+  return icons.map((icon) => <Glyph key={icon} icon={icon} />);
+}
+
 function ColorStudy() {
+  const [showAll, setShowAll] = useState(false);
+  const camera = ['plus', 'minus', 'gps-2'];
   return (
     <section className="icon-study">
-      <h1>Camera icons</h1>
-      <div className="swatches">
-        {colors.map(([label, fill]) => (
+      <header>
+        <h1>Borderless icons</h1>
+        <button
+          aria-expanded={showAll}
+          aria-controls="icon-colors"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? 'Lilac and Sand only' : 'Show all five'}
+        </button>
+      </header>
+      <div className="swatches" id="icon-colors">
+        {colors.slice(0, showAll ? 5 : 2).map(([label, fill]) => (
           <article key={label} style={{ '--icon-fill': fill }}>
-            <h2>{label}</h2>
-            <small>{fill}</small>
-            {['Terrain', 'Fog', 'Drawer'].map((bg) => (
-              <div key={bg} className={'sample ' + bg} aria-label={bg}>
-                <span>{bg}</span>
-                {['plus', 'minus', 'gps-2'].map((icon) => (
-                  <Glyph key={icon} icon={icon} />
-                ))}
+            <h2>
+              {label} <small>{fill}</small>
+            </h2>
+            <div
+              className="study-map"
+              role="img"
+              aria-label={
+                label +
+                ' action icons above Breacher and half-size camera icons on terrain'
+              }
+            >
+              <div className="study-orbit">
+                <div>
+                  <SampleIcons icons={['walk', 'attack', 'displace', 'swap']} />
+                </div>
+                <img alt="" src={sprite('Breacher')} draggable={false} />
               </div>
-            ))}
+              <div className="study-camera">
+                <SampleIcons icons={camera} />
+              </div>
+            </div>
+            <div className="sample fog-sample">
+              <span>Fog</span>
+              <div>
+                <SampleIcons icons={camera} />
+              </div>
+            </div>
+            <div className="sample drawer-sample">
+              <span>Drawer</span>
+              <div>
+                <SampleIcons icons={['folder', 'map', 'trophy']} />
+              </div>
+            </div>
           </article>
         ))}
       </div>

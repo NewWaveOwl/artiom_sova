@@ -64,7 +64,7 @@ export default function Atlas({ close, focus, game, open }) {
               title="Healing tower"
               style={position(id)}
             >
-              +
+              <Glyph icon="heal" />
             </span>
           ))}
           {Object.entries(bases)
