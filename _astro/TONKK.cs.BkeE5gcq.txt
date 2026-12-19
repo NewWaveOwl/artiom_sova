@@ -1,0 +1,671 @@
+﻿using System;
+using System.Threading.Tasks;
+using System.Linq;
+using System.ComponentModel.Design;
+class ammoBOX
+{
+    public Int32 x, y, borders = 3;
+    public bool alive;
+
+    public void ammoBOXgenerator()
+    {
+        Random rand = new Random();
+        x = rand.Next(borders, Console.WindowWidth - borders);
+        y = rand.Next(borders, Console.WindowHeight - borders);
+        renderammoBOX();
+    }
+    public void renderammoBOX()
+    {
+        if (alive)
+        {
+            Console.SetCursorPosition(x, y);
+            Console.Write("A");
+        }
+    }
+    public void DErenderammoBOX()
+    {
+        if (alive)
+        {
+            Console.SetCursorPosition(x, y);
+            Console.Write(" ");
+            alive = false;
+        }
+    }
+}
+class enemy1
+{
+    public Int32 x, y, speed = 1, NUMlimiter = 1;
+    public bool alive;
+    public void CreateEnemy(Int32 TankX, Int32 TankY)
+    {
+        Int32 tempX,tempY;
+        alive = true;
+        Random randomX = new Random(), rnadomY = new Random();
+        do
+        {
+            x = randomX.Next(2, (Console.WindowWidth - 2));
+            tempX = x;
+        } while (tempX == TankX);
+        do
+        {
+            y = randomX.Next(2, (Console.WindowHeight - 2));
+            tempY = y;
+        } while(tempY == TankY);
+
+        RenderEnemy(ref x, ref y);
+    }
+    public void Killenemy(Int32 TankX, Int32 TankY)
+    {
+        alive = false;
+        DeREnderEnemy();
+        CreateEnemy(TankX, TankY);
+    }
+    public void EnemyMove(ref Int32 xCHAR, ref Int32 yCHAR)
+    {
+        if (alive)
+        {
+            DeREnderEnemy();
+            Int32[] distance = new Int32[4];/// 0 - UP; 1 DOWN; 2 = LEFT; 3 = RIGHT
+            distance[0] = Math.Abs(x - xCHAR) + Math.Abs((y + speed) - yCHAR);
+            distance[1] = Math.Abs(x - xCHAR) + Math.Abs((y - speed) - yCHAR);
+            distance[2] = Math.Abs((x - speed) - xCHAR) + Math.Abs(y - yCHAR);
+            distance[3] = Math.Abs((x + speed) - xCHAR) + Math.Abs(y - yCHAR);
+            Int32 distanceMIN = distance.Min(); ///Finds the smallest one to decide where to move
+            if (distance[0] == distanceMIN) // MOVES UP
+            {
+                y = y + speed;
+            }
+            else if (distance[1] == distanceMIN) // MOVES DOWN
+            {
+                y = y - speed;
+            }
+            else if (distance[2] == distanceMIN) // MOVES LEFT
+            {
+                x = x - speed;
+            }
+            else if (distance[3] == distanceMIN) // moves RIGHT
+            {
+                x = x + speed;
+            }
+            limiter(ref x, ref y, ref NUMlimiter);
+            RenderEnemy(ref x, ref y);
+        }
+    }
+    public void DeREnderEnemy()
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write(" ");
+    }
+    public void RenderEnemy(ref Int32 x, ref Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write("D");
+    }
+    public void limiter(ref Int32 x, ref Int32 y, ref Int32 NUMlimiter)
+    {
+        if (x >= (Console.WindowWidth - NUMlimiter))
+        {
+            x = x - NUMlimiter;
+        }
+        else if (x <= 0 + NUMlimiter)
+        {
+            x = x + NUMlimiter;
+        }
+        else if (y <= 0 + NUMlimiter)
+        {
+            y = y + NUMlimiter;
+        }
+        else if (y >= (Console.WindowHeight - NUMlimiter))
+        {
+            y = y - NUMlimiter;
+        }
+    }
+} 
+class mainCHAR
+{
+    public bool razfertka = false, alive=true;//should be razvertka
+    public ConsoleKey innerK = ConsoleKey.NoName;
+    public Int32 x = (Console.WindowWidth / 2), y = (Console.WindowHeight / 2), speed = 1, NUMlimiter = 1, localY, localX, currenAmmo, ammoTotal = 3, HP;
+    public void CHARmove()
+    {
+        if (razfertka == false)
+        {
+            switch (innerK)
+            {
+                case ConsoleKey.D:
+                    CHARdeleter( x,  y);
+                    x = x + speed;
+                    limiter(ref x, ref y, ref NUMlimiter);
+                    RenderCHAR(ref x, ref y);
+                    break;
+                case ConsoleKey.S:
+                    CHARdeleter( x,  y);
+                    y = y + speed;
+                    limiter(ref x, ref y, ref NUMlimiter);
+                    RenderCHAR(ref x, ref y);
+                    break;
+                case ConsoleKey.A:
+                    CHARdeleter( x, y);
+                    x = x - speed;
+                    limiter(ref x, ref y, ref NUMlimiter);
+                    RenderCHAR(ref x, ref y);
+                    break;
+                case ConsoleKey.W:
+                    CHARdeleter(x,  y);
+                    y = y - speed;
+                    limiter(ref x, ref y, ref NUMlimiter);
+                    RenderCHAR(ref x, ref y);
+                    break;
+                case ConsoleKey.F:
+                    localY = y;
+                    localX = x;
+                    CHARfortify(localX, localY);
+                    razfertka = true;
+                    break;
+            }
+        }
+        else if (razfertka == true)
+        {
+            switch (innerK)
+            {
+                case ConsoleKey.F:
+                    DErenderfortify();
+                    razfertka = false;
+                    RenderCHAR(ref x, ref y);
+                    break;
+            }
+        }
+    }
+    public void RenderCHAR(ref Int32 x, ref Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write("X");
+    }
+    public void limiter(ref Int32 x, ref Int32 y, ref Int32 NUMlimiter)
+    {
+        if (x >= (Console.WindowWidth - NUMlimiter))
+        {
+            x = x - NUMlimiter;
+        }
+        else if (x <= 0 + NUMlimiter)
+        {
+            x = x + NUMlimiter;
+        }
+        else if (y <= 0 + NUMlimiter)
+        {
+            y = y + NUMlimiter ;
+        }
+        else if (y >= (Console.WindowHeight - NUMlimiter))
+        {
+            y = y - NUMlimiter;
+        }
+    }
+    public void CHARdeleter(Int32 x, Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.WriteLine(" ");
+    }
+    public void CHARfortify(Int32 x, Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write("X");
+        Console.SetCursorPosition(x, y + 1);
+        Console.Write("H");
+        Console.SetCursorPosition(x - 1, y - 1);
+        Console.Write("H");
+        Console.SetCursorPosition(x + 1, y - 1);
+        Console.Write("H");
+    }
+    public void DErenderfortify()
+    {
+        Console.SetCursorPosition(localX, localY);
+        Console.Write(" ");
+        Console.SetCursorPosition(localX, localY + 1);
+        Console.Write(" ");
+        Console.SetCursorPosition(localX - 1, localY - 1);
+        Console.Write(" ");
+        Console.SetCursorPosition(localX + 1, localY - 1);
+        Console.Write(" ");
+    }
+    public void CHARsAmmo()
+    {
+        currenAmmo = ammoTotal;
+    }
+}
+class bullet
+{
+    public Int32 x, y, speedbullet = 1, NUMlimiter = 1;
+    public int? direction = null;
+    public bool alive = false;
+    public void DErendershot(ref Int32 x, ref Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write(" ");
+    }
+    public void rendershot(ref Int32 x, ref Int32 y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write("o");
+    }
+    public void bulletBEGposition(Int32 xBEGINING, Int32 yBEGINING, ConsoleKey bulletKEY)
+    {
+        if (direction == null)
+        {
+            switch (bulletKEY)//start position of the bullet
+            {
+                case ConsoleKey.D:
+                    x = ++xBEGINING;
+                    direction = 1; // 1 - RIGHT
+                    break;
+                case ConsoleKey.S:
+                    y = ++yBEGINING+1;//1 is added to save from derendering "H"
+                    direction = 2; // 2 - DOWN
+                    break;
+                case ConsoleKey.A:
+                    x = --xBEGINING;
+                    direction = 3; // 3 - LEFT
+                    break;
+                case ConsoleKey.W: // 4 - UP
+                    y = --yBEGINING;
+                    direction = 4;
+                    break;
+            }
+            alive = true;
+            rendershot(ref x, ref y);
+        }
+    }
+    public bool shotmove()
+    {
+        if (direction != null && alive)
+        {
+            DErendershot(ref x, ref y);
+            switch (direction)
+            {
+                case 1:
+                    x = x + speedbullet;
+                    rendershot(ref x, ref y);
+                    break;
+                case 2:
+                    y = y + speedbullet;
+                    rendershot(ref x, ref y);
+                    break;
+                case 3:
+                    x = x - speedbullet;
+                    rendershot(ref x, ref y);
+                    break;
+                case 4:
+                    y = y - speedbullet;
+                    rendershot(ref x, ref y);
+                    break;
+            }
+        }
+
+        if (x <= 2 || x >= Console.WindowWidth - 2 || y <= 2 || y >= Console.WindowHeight - 2)
+        {
+            KillBullet();
+            return true;
+        }
+        return false;
+    }
+    public void KillBullet()
+    {
+        DErendershot(ref x, ref y);
+        alive = false;
+        direction = null;
+    }
+}
+class Program
+{
+    static DateTime globaltime1 = DateTime.Now, globaltime2 = DateTime.Now, globaltime3 = globaltime2 = DateTime.Now, timeforCalcScore;
+    static Int32 X = Console.WindowWidth, Z = Console.WindowHeight, TotalZMB = 4, ZMBkolvo = 4, bullteskolvo = 3, bulletsInGAme, score, enemicost = 5, trynum = 0;
+    static Int32[] location = { X, Z }, fianlScore = new Int32[10];
+    static double anemyupdater, anemyupdaterK = 0.125;//how fast enemy moves
+                                                      //  static Int32[][] locationofZMB = new int[ZMBkolvo][];//amount of ZMB (DoES NOT USED ANYMORE)
+                                                      //  static Int32[][] locationofbullets = new int[bullteskolvo][];//amount of bullets (DoES NOT USED ANYMORE)
+    static ammoBOX? NewAmmo = null;
+    static void Main(string[] args)
+    {
+        while (MENU())
+        {
+            bool chekerScoreTime = true;
+            anemyupdater = 2.2;
+            score = 0;
+            bulletsInGAme = 0;
+            bullet[] CHARsBULLETS = new bullet[bullteskolvo];
+            mainCHAR TANK = new mainCHAR();
+            enemy1[] ZMB = new enemy1[ZMBkolvo];
+            //  Int32 consolesizeW = 10, consolesizeH = 10; //add hard size of the console (DoES NOT USED ANYMORE)
+            for (Int32 i = 0; i < TotalZMB; i++) // makes enenmies
+            {
+                ZMB[i] = new enemy1();
+                ZMB[i].CreateEnemy(TANK.x, TANK.y);
+            }
+            for (Int32 i = 0; i < bullteskolvo; i++)
+            {
+                CHARsBULLETS[i] = new bullet();
+            }
+            ConsoleKey k = ConsoleKey.NoName;
+            RenderEnvoirment();
+            TANK.RenderCHAR(ref TANK.x, ref TANK.y);
+            updatescore();
+            TANK.CHARsAmmo();
+            TANK.HP = 1;
+            ammoupdater(TANK.currenAmmo, TANK.ammoTotal);
+            updateHP(TANK.HP);
+            while (true)
+            {
+                Console.CursorVisible = false;
+                if (TIMER(anemyupdater, ref globaltime2))
+                {
+                    for (Int32 i = 0; i < ZMBkolvo; i++) //move enemies towards TANK
+                    {
+                        if (ZMB[i].alive)
+                        {
+                            ZMB[i].EnemyMove(ref TANK.x, ref TANK.y);
+                        }
+                    }
+                }
+                if (chekerScoreTime)
+                {
+                    timeforCalcScore = DateTime.Now;
+                    chekerScoreTime = false;
+                }
+                if (TIMER(0.1, ref globaltime1)) //moves bullets && tank && bullets && spawns ammo box
+                {
+                    if (Console.KeyAvailable)
+                    {
+                        k = Console.ReadKey(true).Key;
+                        if(k == ConsoleKey.Escape)
+                        {
+                            Console.Clear();
+                            break;
+                        }
+                    }
+                    ClearKeyboardBuffer();
+                    TANK.innerK = k;
+                    TANK.CHARmove();
+                    if (TANK.razfertka == true && bulletsInGAme < bullteskolvo && TANK.currenAmmo > 0 && (k == ConsoleKey.W || k == ConsoleKey.A || k == ConsoleKey.S || k == ConsoleKey.D))
+                    {
+                        for (Int32 i = 0; i < bullteskolvo; i++)
+                        {
+                            if (!CHARsBULLETS[i].alive)
+                            {
+                                CHARsBULLETS[i] = new bullet();
+                                CHARsBULLETS[i].x = TANK.x;
+                                CHARsBULLETS[i].y = TANK.y;
+                                CHARsBULLETS[i].bulletBEGposition(TANK.x, TANK.y, k);
+                                bulletsInGAme++;
+                                TANK.currenAmmo--;
+                                ammoupdater(TANK.currenAmmo, TANK.ammoTotal);
+                                break;
+                            }
+
+                        }
+                    }
+                    else if (TANK.currenAmmo == 0 && NewAmmo == null) //spawns ammo box
+                    {
+                        NewAmmo = new ammoBOX();
+                        NewAmmo.alive = true;
+                        NewAmmo.ammoBOXgenerator();
+                    }
+                    if (NewAmmo != null && NewAmmo.alive) // checks ammoBOX collision with tank
+                    {
+                        NewAmmo.renderammoBOX();
+                        if (TANK.x == NewAmmo.x && TANK.y == NewAmmo.y)
+                        {
+                            TANK.CHARsAmmo();
+                            NewAmmo.DErenderammoBOX();
+                            TANK.currenAmmo = TANK.ammoTotal;
+                            ammoupdater( TANK.currenAmmo,  TANK.ammoTotal);
+                            NewAmmo = null;
+                            TANK.RenderCHAR(ref TANK.x, ref TANK.y);
+                        }
+                    }
+                    if (bulletsInGAme > 0)// moves bullets
+                    {
+                        for (Int32 i = 0; i < bullteskolvo; i++)
+                        {
+                            if (CHARsBULLETS[i] != null && CHARsBULLETS[i].alive)
+                            {
+                                if (CHARsBULLETS[i].shotmove())
+                                {
+                                    CHARsBULLETS[i].KillBullet();
+                                    bulletsInGAme--;
+                                }
+                                //    locationofbullets[i] = new int[] { CHARsBULLETS[i].x, CHARsBULLETS[i].y }; // update globa loction of all bullets
+                            }
+                        }
+                    }
+                }
+                for (Int32 i = 0; i < ZMBkolvo; i++) //Cheks collision with BULLETS - ENEMY
+                {
+                    if (!ZMB[i].alive) continue;
+                    for (Int32 j = 0; j < bullteskolvo; j++)
+                    {
+                        if (CHARsBULLETS[j] != null && CHARsBULLETS[j].alive)
+                        {
+                            if (ZMB[i].x == CHARsBULLETS[j].x && ZMB[i].y == CHARsBULLETS[j].y)
+                            {
+                                ZMB[i].Killenemy(TANK.x, TANK.y);
+                                CHARsBULLETS[j].KillBullet();
+                                bulletsInGAme--;
+                                if (score < 80)
+                                {
+                                    anemyupdater = anemyupdater - anemyupdaterK;
+                                }
+                                score = score + enemicost;
+                                updatescore();
+                                break;
+                            }
+                        }
+                    }
+                }
+                for (Int32 i = 0; i < ZMBkolvo; i++) //Cheks collision with CHAR - ENEMY
+                {
+                    if (!ZMB[i].alive) continue;
+                    if (TANK.alive && !TANK.razfertka)
+                    {
+                        if (ZMB[i].x == TANK.x && ZMB[i].y == TANK.y)
+                        {
+                            ZMB[i].Killenemy(TANK.x, TANK.y);
+                            TANK.CHARdeleter(TANK.x, TANK.y);
+                            TANK.alive = false;
+                            TANK.HP--;
+                            updateHP(TANK.HP);
+                            break;
+                        }
+                    }
+                    if (TANK.alive && TANK.razfertka)
+                    {
+                        if ((ZMB[i].x == TANK.x && ZMB[i].y == TANK.y) || (ZMB[i].x == TANK.x && ZMB[i].y == TANK.y+1) || (ZMB[i].x == TANK.x-1 && ZMB[i].y == TANK.y - 1) || (ZMB[i].x == TANK.x+1 && ZMB[i].y == TANK.y - 1))
+                        {
+                            ZMB[i].Killenemy(TANK.x,TANK.y);
+                            TANK.CHARdeleter(TANK.x, TANK.y);
+                            TANK.alive = false;
+                            TANK.HP--;
+                            updateHP(TANK.HP);
+                            break;
+                        }
+                    }
+                }
+
+                k = ConsoleKey.NoName;
+                TANK.innerK = k;
+                if (TANK.HP <= 0)
+                {
+                    GAMEOVERDRAW();
+                    break;
+                }
+                if (score >= 100)
+                {
+                    fianlScore[trynum] = (1000000/(Convert.ToInt32((DateTime.Now - timeforCalcScore).TotalSeconds)));
+                    trynum++;
+                    VICTORY();
+                    break;
+                }
+            }
+        }
+    }
+    static void VICTORY()
+    {
+        Int32 loops = 0;
+        while (loops < 12)
+        {
+            if (TIMER(1.5, ref globaltime1))
+            {
+                loops++;
+                Console.Clear();
+                Console.WriteLine(" __   _____  _   _   ____  _____    _    ____ _   _ _____ ____    _  ___   ___  \r\n \\ \\ / / _ \\| | | | |  _ \\| ____|  / \\  / ___| | | | ____|  _ \\  / |/ _ \\ / _ \\ \r\n  \\ V / | | | | | | | |_) |  _|   / _ \\| |   | |_| |  _| | | | | | | | | | | | |\r\n   | || |_| | |_| | |  _ <| |___ / ___ \\ |___|  _  | |___| |_| | | | |_| | |_| |\r\n   |_| \\___/ \\___/  |_| \\_\\_____/_/   \\_\\____|_| |_|_____|____/  |_|\\___/ \\___/ \r\n                                                                                ");
+            }
+            if (TIMER(3, ref globaltime3))
+            {
+                loops++;
+                Console.Clear();
+                Console.Write(" __   _____  _   _  __        _____  _   _   _ _ _ \r\n \\ \\ / / _ \\| | | | \\ \\      / / _ \\| \\ | | | | | |\r\n  \\ V / | | | | | |  \\ \\ /\\ / / | | |  \\| | | | | |\r\n   | || |_| | |_| |   \\ V  V /| |_| | |\\  | |_|_|_|\r\n   |_| \\___/ \\___/     \\_/\\_/  \\___/|_| \\_| (_|_|_)\r\n                                                   ");
+            }
+
+        }
+        Console.Clear();
+    }
+    static void GAMEOVERDRAW()
+    {
+        Int32 loop = 0;
+        bool cheker1 = false, chker2 = false;
+        while ((cheker1 == false || chker2 == false) || loop < 8)
+        {
+            if (TIMER(2.25, ref globaltime3))
+            {
+                Console.Clear();
+                Console.Write(" __   __                _ _          _ \r\n \\ \\ / /__  _   _    __| (_) ___  __| |\r\n  \\ V / _ \\| | | |  / _` | |/ _ \\/ _` |\r\n   | | (_) | |_| | | (_| | |  __/ (_| |\r\n   |_|\\___/ \\__,_|  \\__,_|_|\\___|\\__,_|\r\n                                       ");
+                cheker1 = true;
+                loop++;
+            }
+            if (TIMER(2.5, ref globaltime2))
+            {
+                Console.Clear();
+                Console.Write("   ____    _    __  __ _____    _____     _______ ____  \r\n  / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ \r\n | |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |\r\n | |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < \r\n  \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\\r\n                                                       ");
+                chker2 = true;
+                loop++;
+            }
+        }
+        Console.Clear();
+
+    }
+    static void updateHP(Int32 HP) //make it fancy
+    {
+        Console.SetCursorPosition(29, 0);
+        Console.Write("[HP: " + HP+" ]");
+    }
+    static void updatescore() //make it fancy
+    {
+        Console.SetCursorPosition(0, 0);
+        Console.Write("[Score: " + score + " ]");
+    }
+    static void ammoupdater( Int32 ammo,  Int32 total)
+    {
+        Console.SetCursorPosition(14, 0);
+        Console.Write("[Ammo: " + ammo + " | " + total + " ]");
+    }
+    static void RenderEnvoirment()
+    {
+        Int32 border = 0;
+        do
+        {
+            Console.SetCursorPosition(border, 0);
+            Console.Write("-");
+            border++;
+        } while (border != X);
+        border = 0;
+        do
+        {
+            Console.SetCursorPosition(0, border);
+            Console.Write("|");
+            border++;
+        } while (border != Z);
+        border = 0;
+        do
+        {
+            Console.SetCursorPosition(border, (Z - 1));
+            Console.Write("-");
+            border++;
+        } while (border != X);
+        border = 0;
+        do
+        {
+            Console.SetCursorPosition((X - 1), border);
+            Console.Write("|");
+            border++;
+        } while (border != Z);
+    }
+    static bool TIMER(double interval, ref DateTime prevtime)
+    {
+        bool timerGO = false;
+        if (Convert.ToDouble((DateTime.Now - prevtime).TotalSeconds) >= interval)
+        {
+            prevtime = DateTime.Now;
+            timerGO = true;
+        }
+        return timerGO;
+    }
+    public static void ClearKeyboardBuffer()
+    {
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(true);
+        }
+    }//took it from :https://stackoverflow.com/questions/978091/c-sharp-or-net-flushing-keyboard-buffer
+    static bool MENU()
+    {
+        Console.CursorVisible = true;
+        bool cheker = false;
+        string input;
+        Console.WriteLine("Welcome to TONKK!\r\n\r\nThe goal of the game is to reach the score of 100. But if any of the enemies('D')touch you, the game will be over.\r\nTo move, use W,A,S,D buttons. To enter turret mode, press F.\r\nEvery time you are out of ammo, new ammo box('A') will spawn and you should take it to refill your ammo.\r\nYou may always go back into the menu by pressing Escape.\r\n\r\nAre you ready to start?(Y-yes;N-no)\r\nBy choosing N in the menu you will exit the game.");
+        if (trynum > 0) 
+        {
+            Console.WriteLine("The creator of the game had the highest score of 13333");
+            for (int i = 0; i < trynum; i++)
+            {
+                Console.WriteLine("Victory number " + i + ". Final score is " + fianlScore[i]);
+            }
+
+        }
+        while (!cheker) 
+        {
+            input = Console.ReadLine();
+            if (input == "Y" || input == "y")
+            {
+                cheker = true;
+                Console.Clear();
+            }
+            else if (input == "N" || input == "n")
+            {
+                Console.Clear();
+                Console.WriteLine("Shutting down. See you, space cowboy!");
+                Environment.Exit(0);
+            }
+            else
+                Console.Clear();
+                Console.WriteLine("You can use Y - to start, N - to stop the program");
+        }
+        return cheker;
+    }
+}
+/*Plan
+Two :modes (static - turret) , dynamic( moves )
+
+// No Random / prosedural generated walls or envoirment.
+
+Collect Ammo, Collect HP, //No (upgrades, mb teleport, speed increase, new turrets)  //No
+
+// No - MB card system between levels. With upgrades. 
+
+//No - 3 levels (random) difference new enemies
+
+First enemy hits only when touches , move towards u
+
+// No - Second shots at u(1hp) moves twice slower than u.
+
+// No - Third protects itself from bullets, shots in static (twice player hp)
+Goal Score 100 
+One enemy moving towards TANk 5 score points per UNIT(moving towards u collect bullets randomly spawned on the map//
+// No With every kill , amount of enemies encreses, new upgrades / loot spawns. Loot spawns if player has low hp.>*/
