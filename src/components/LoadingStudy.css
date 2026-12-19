@@ -1,0 +1,232 @@
+.boot-study {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  grid-column: 1/-1;
+  min-height: 0;
+}
+.boot-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  min-height: 280px;
+}
+.boot-scene,
+.boot-mark,
+.boot-fog,
+.boot-bank,
+.boot-destination,
+.boot-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  pointer-events: none;
+}
+.boot-title {
+  gap: 28px;
+  transform-origin: center;
+  padding-top: 86px;
+}
+.boot-title strong {
+  font: 400 clamp(36px, 9vw, 59px)/1.12 var(--heading);
+}
+.boot-title kbd,
+.boot-title .tap-prompt {
+  background: var(--blue);
+  color: white;
+  padding: 9px 15px;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.boot-owl {
+  width: 108px;
+  height: 108px;
+  position: relative;
+}
+.boot-owl img,
+.boot-mask,
+.signal-eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.boot-mask {
+  clip-path: polygon(
+    12.5% 16.67%,
+    31.94% 24.3%,
+    68.06% 24.3%,
+    87.5% 16.67%,
+    84.72% 59.03%,
+    72.22% 75%,
+    50% 87.5%,
+    27.78% 75%,
+    15.28% 59.03%
+  );
+  display: flex;
+  flex-direction: column-reverse;
+}
+.boot-mask i {
+  height: 10%;
+  background: #c7affc;
+}
+.boot-mask i:nth-child(odd) {
+  background: #bba2fa;
+}
+.boot-mask i:nth-child(3n) {
+  align-self: flex-end;
+}
+.boot-hex {
+  display: block;
+  width: 15px;
+  height: 14px;
+  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+  background: #6564db;
+}
+.runner-line,
+.signal-row {
+  position: absolute;
+  top: calc(50% + 51px);
+  left: 50%;
+  translate: -50% 0;
+}
+.runner-line {
+  height: 10px;
+  width: min(218px, 65vw);
+  background: #c2d4d2;
+}
+.runner-line span {
+  display: block;
+  height: 100%;
+  background: #6564db;
+}
+.runner-line:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(100% / 24 - 2px),
+    var(--paper) calc(100% / 24 - 2px) calc(100% / 24)
+  );
+}
+.runner-line img {
+  position: absolute;
+  width: 56px;
+  bottom: 6px;
+  image-rendering: pixelated;
+}
+.signal-row {
+  display: flex;
+  gap: 9px;
+  top: calc(50% + 43px);
+}
+.boot-fog,
+.boot-bank {
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at center, #ddeae699, #ddeae655),
+    url('../assets/game/smoke_09.png') 18% 24% / 820px 740px,
+    url('../assets/game/smoke_02.png') 74% 62% / 570px 510px,
+    var(--paper);
+}
+.boot-bank {
+  inset: -30%;
+  background: url('../assets/game/smoke_02.png') center / 590px 530px;
+}
+.boot-destination img {
+  width: 96px;
+  image-rendering: pixelated;
+  z-index: 1;
+}
+.boot-destination::before {
+  content: '';
+  position: absolute;
+  top: calc(50% + 6px);
+  width: 80px;
+  height: 29px;
+  background: var(--grid-lilac);
+  clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+}
+.boot-destination strong {
+  font-size: 15px;
+  margin-top: 12px;
+}
+.motion-preview .boot-footer {
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 12px 26px;
+}
+.boot-transport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 520px);
+}
+.boot-transport input {
+  min-width: 50px;
+  flex: 1;
+  accent-color: var(--blue);
+  cursor: ew-resize;
+}
+.boot-transport small {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.boot-transport button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 96px;
+  justify-content: center;
+}
+.motion-preview .boot-transport .play-again {
+  color: white;
+  background: var(--blue);
+}
+.boot-transport .glyph-small img {
+  filter: brightness(0) invert(1);
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .boot-study {
+    display: grid;
+    grid-template-columns: 1fr 225px;
+  }
+  .boot-stage {
+    min-height: 0;
+  }
+  .boot-scene {
+    transform: scale(0.74);
+  }
+  .boot-fog,
+  .boot-bank {
+    inset: -38%;
+  }
+  .motion-preview .boot-footer {
+    padding: 7px;
+    overflow: auto;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    gap: 8px;
+  }
+  .boot-footer .motion-options {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .boot-transport small {
+    display: none;
+  }
+  .boot-transport {
+    gap: 4px;
+  }
+}
+@media (max-width: 550px) {
+  .boot-title {
+    gap: 20px;
+  }
+  .motion-preview .boot-footer {
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+  }
+}

@@ -6,7 +6,8 @@ export const styles = [
   'Rise and split',
   'Spiral',
 ];
-export function animateOrbit(row, style) {
+// Production pairs use the same rise and split, in scaled map coordinates.
+export function animateOrbit(row, style, { originY } = {}) {
   if (!row || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let tl;
   const ctx = gsap.context(() => {
@@ -24,9 +25,10 @@ export function animateOrbit(row, style) {
           style
         ],
     );
-    // Keep the robot in front during the lift without putting the menu toggle
-    // behind adjacent troops. Button hit areas stay at their final positions.
-    const robot = anchor.closest('.world')?.querySelector('.unit.active');
+    // Keep the active robot above neighboring troops during the lift.
+    const robot =
+      originY === undefined &&
+      anchor.closest('.viewport, .world')?.querySelector('.unit.active');
     if (robot)
       tl.set(robot, { zIndex: 6 }).set(
         robot,
@@ -38,11 +40,14 @@ export function animateOrbit(row, style) {
       const x =
         row.clientWidth / 2 - button.offsetLeft - button.offsetWidth / 2;
       const y =
+        originY ??
         -row.offsetTop - button.offsetTop - button.offsetHeight / 2 - 34 * zoom;
       const side = i < middle ? -1 : 1;
       const delay = delays[i];
       const roll = [-150, side * -120, side * -30, 0, -250][style];
-      tl.set(icon, { x, y, scale: 0.095, rotation: roll, opacity: 0 }, 0);
+      // Apply the launch pose before paint. A timeline set waits until the
+      // first tick, exposing the full-size icons over the vault shortcut.
+      gsap.set(icon, { x, y, scale: 0.095, rotation: roll, opacity: 0 });
       tl.to(icon, { opacity: 1, duration: 0.13 }, delay);
       const via = (props, time, duration, ease = 'sine.inOut') =>
         tl.to(icon, { ...props, duration, ease }, delay + time);

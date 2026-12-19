@@ -81,30 +81,6 @@ dialog .index h1 {
   font-weight: 500;
   text-align: right;
 }
-dialog .war-report {
-  padding: 25px 22px 28px;
-}
-dialog .war-report p {
-  margin: 6px 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-dialog .war-report h2 {
-  font-size: 18px;
-  margin: 16px 0 4px;
-}
-dialog .war-report section {
-  background: var(--surface);
-  margin-top: 10px;
-  padding: 10px 16px;
-}
-dialog .war-report section h2 {
-  color: var(--faction);
-  margin: 0;
-}
-dialog .war-report section button {
-  margin: 4px 0 2px;
-}
 @media (max-width: 420px) {
   .index .link span:last-child {
     max-width: 36%;
@@ -127,11 +103,10 @@ dialog .close-slot .close {
   right: 10px;
   top: 8px;
 }
-dialog :is(.project, .war-report, .index) h1 {
+dialog :is(.project, .achievements, .index) h1 {
   padding-right: 40px;
 }
 
-dialog .war-report section button,
 .project .sources .all-vaults {
   display: inline-flex;
   align-items: center;
@@ -140,9 +115,26 @@ dialog .war-report section button,
   background: transparent;
   color: var(--ink);
 }
-dialog .war-report section.Blue button {
-  --icon-fill: #b4ddff;
-}
-dialog .war-report section.Red button {
-  --icon-fill: #ffbeb4;
+
+@media (max-width: 700px), (max-height: 520px), (pointer: coarse) {
+  dialog:not(.profile, .viewer) {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  dialog .index {
+    padding: 18px 14px;
+  }
+  .index .link {
+    min-height: 54px;
+  }
+  dialog .index h1 {
+    margin-bottom: 12px;
+  }
+  .index h2 {
+    margin-top: 12px;
+  }
+  dialog .close-slot .close {
+    top: 5px;
+    right: 8px;
+  }
 }

@@ -6,10 +6,11 @@ import './Orbit.css';
 export default function Orbit({
   mode,
   unit,
-  select,
+  swap,
+  skip,
   command,
-  vault,
-  openVault,
+  children,
+  hint,
   motion = 3,
 }) {
   const row = useRef(null),
@@ -17,7 +18,7 @@ export default function Orbit({
   const open = mode === 'orbit';
   const [leaving, keep] = useState(false);
   const mounted = open || leaving;
-  const hasVault = !!vault;
+  const canSwap = !!swap;
   useLayoutEffect(() => {
     if (!mounted) return;
     animation.current = animateOrbit(row.current, motion);
@@ -25,7 +26,7 @@ export default function Orbit({
       animation.current?.dispose();
       animation.current = null;
     };
-  }, [mounted, unit.kind, motion, hasVault]);
+  }, [mounted, unit.kind, motion, canSwap]);
   useLayoutEffect(() => {
     const timeline = animation.current?.tl;
     if (open) {
@@ -39,8 +40,8 @@ export default function Orbit({
           .timeScale(2.8)
           .reverse();
     }
-  }, [open, leaving, unit.kind, motion, hasVault]);
-  if (!mounted) return null;
+  }, [open, leaving, unit.kind, motion, canSwap]);
+  if (!mounted && !children) return null;
   const actions = [
     [
       'Move',
@@ -49,16 +50,20 @@ export default function Orbit({
       !!unit.team && (unit.moved || unit.acted),
     ],
     ['Attack', 'attack', () => command('attack'), unit.acted],
-    unit.kind === 'Breacher'
-      ? ['Displace', 'displace', () => command('displace'), unit.acted]
-      : ['Shield', 'shield', () => command('shield'), unit.acted],
-    [
-      'Switch',
-      'swap',
-      () => select(unit.kind === 'Breacher' ? 'Protectors' : 'Breacher'),
-    ],
   ];
-  if (vault) actions.push(['Open vault', 'folder', openVault]);
+  if (unit.kind === 'Breacher')
+    actions.push([
+      'Displace',
+      'displace',
+      () => command('displace'),
+      unit.acted,
+    ]);
+  if (unit.kind === 'Protectors')
+    actions.push(['Shield', 'shield', () => command('shield'), unit.acted]);
+  if (unit.kind === 'Engineer')
+    actions.push(['Repair', 'heal', () => command('repair'), unit.acted]);
+  if (canSwap) actions.push(['Switch', 'swap', swap]);
+  if (skip) actions.push(['Skip unit', 'skip', skip, unit.acted]);
   return (
     <div className="anchor" style={point(unit.at)}>
       {mounted && (
@@ -66,14 +71,18 @@ export default function Orbit({
           {actions.map(([label, icon, action, disabled]) => (
             <Control
               key={label}
+              className={label === hint ? 'hint-action' : ''}
+              data-hint={label === hint ? label : undefined}
               label={label}
               icon={icon}
-              disabled={disabled}
+              disabled={disabled || (!!hint && label !== hint)}
               onClick={action}
             />
           ))}
         </div>
       )}
+      {/* Keep the shortcut outside the reversing, inert abilities row. */}
+      {children}
     </div>
   );
 }

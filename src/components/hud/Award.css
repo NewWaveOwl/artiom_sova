@@ -242,10 +242,6 @@
   clip-path: none;
   background: none;
 }
-.award[data-variant='3'] .glyph::before,
-.award[data-variant='3'] .glyph::after {
-  display: none;
-}
 .award[data-variant='3'] .glyph img {
   width: 40px;
   height: 40px;

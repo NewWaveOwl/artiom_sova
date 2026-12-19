@@ -1,4 +1,5 @@
-import { distance, neighbors } from '../utils/hexCoordinates.js';
+import { discover } from './exploration.js';
+import { distance, neighbors, tiles } from '../utils/hexCoordinates.js';
 import {
   bases,
   blocked,
@@ -6,13 +7,40 @@ import {
   effect,
   notify,
   player,
+  repairAmount,
   rival,
+  soldier,
   stats,
   targets,
   teams,
   towers,
   victorySeconds,
 } from './startGame.js';
+
+function deployProtector(g, side) {
+  const origin = player(g).at;
+  const taken = blocked(g);
+  const free = (id) => !taken.has(id) && !g.beacons.includes(id);
+  const at =
+    neighbors(origin).find(free) ??
+    tiles
+      .filter(free)
+      .sort((a, b) => distance(a, origin) - distance(b, origin))[0];
+  if (!at) return;
+  const support = soldier('Protectors', 'Protectors', side, at);
+  // Rejoining during the same turn cannot restore HP or spent actions.
+  if (g.reserve) {
+    support.hp = g.reserve.hp;
+    if (g.reserve.turn === g.turn) {
+      support.acted = g.reserve.acted;
+      support.skipped = g.reserve.skipped;
+      support.moved = g.reserve.moved;
+    }
+    delete g.reserve;
+  }
+  g.pilots.push(support);
+  discover(g, at);
+}
 
 export function allegiance(g, side) {
   if (
@@ -23,9 +51,18 @@ export function allegiance(g, side) {
     return;
   g.side = side;
   g.path = [];
-  for (const u of g.pilots) {
-    u.team = side;
-    u.shield = false;
+  const [robot, support] = g.pilots;
+  robot.team = side;
+  robot.shield = false;
+  if (side) {
+    deployProtector(g, side);
+  } else {
+    if (support) {
+      const { hp, acted, moved, skipped } = support;
+      g.reserve = { hp, acted, moved, skipped, turn: g.turn };
+    }
+    g.pilots = [robot];
+    g.selected = robot.id;
   }
   notify(
     g,
@@ -40,6 +77,7 @@ function triumph(g, side) {
   g.path = [];
   g.sites.forEach((s) => (s.owner = side));
   g.troops = g.troops.filter((t) => t.team === side);
+  g.selected = player(g).id;
   const previous = g.medals.length;
   earn(g, side);
   if (g.side === side) earn(g, 'ally');
@@ -70,7 +108,13 @@ export function strike(g, u, target, delay = 0) {
     g.path = [];
     g.message = '';
   } else {
-    if (!base) g.troops = g.troops.filter((a) => a !== t);
+    if (!base) {
+      g.troops = g.troops.filter((a) => a !== t);
+      if (g.selected === t.id) {
+        g.selected = g.pilots[0].id;
+        g.path = [];
+      }
+    }
     if (base || !g.troops.some((a) => a.team === enemy))
       triumph(g, rival(enemy));
   }
@@ -85,13 +129,25 @@ export function heal(g, inCombat) {
     earn(g, 'rescue');
   }
 }
+export function repair(g, engineer, id, delay = 0) {
+  const robot = targets(g, 'repair', engineer).find((t) => t.id === id);
+  if (!robot) return false;
+  const gain = repairAmount(robot);
+  robot.hp += gain;
+  engineer.acted = true;
+  effect(g, robot.at, '+' + gain + ' HP', engineer.at, 'heal', 'Repair', delay);
+  return true;
+}
 export function resolveAbility(g, mode, id) {
   const u = player(g);
   if (g.winner || u.acted) return;
-  if (mode === 'shield') {
+  if (mode === 'repair') {
+    if (!repair(g, u, id))
+      return notify(g, 'Choose a damaged allied robot one hex away.');
+  } else if (mode === 'shield') {
     if (u.kind !== 'Protectors') return;
     if (!g.side)
-      return notify(g, 'Join an army in the battle report to use Shield.');
+      return notify(g, 'Open Achievements and join an army to use Shield.');
     const allies = [...g.pilots, ...g.troops].filter(
       (t) => t.team === g.side && distance(t.at, u.at) === 1,
     );
@@ -116,9 +172,9 @@ export function resolveAbility(g, mode, id) {
         )
         .sort((a, b) => distance(b, u.at) - distance(a, u.at))[0];
       if (!dest) return notify(g, 'No empty hex to push into.');
-      if (!g.side) allegiance(g, rival(t.team));
       const origin = t.at;
       t.at = dest;
+      if (!g.side) allegiance(g, rival(t.team));
       effect(g, dest, 'Pushed', origin, 'impact', 'Displace');
     } else if (mode === 'attack') {
       if (!g.side) allegiance(g, rival(t.team));

@@ -3,26 +3,31 @@ import './Hud.css';
 export default function Hud({ setPanel, camera, recenter }) {
   return (
     <>
-      <Control
-        icon="owl"
-        label="About Artiom Sova"
-        aria-haspopup="dialog"
-        className="identity"
-        onClick={() => setPanel('Profile')}
-      />
-      <nav className="map-tools" aria-label="Portfolio">
+      <header className="mobile-bar">
         <Control
-          icon="folder"
-          label="Vaults"
-          onClick={() => setPanel('Vaults')}
+          icon="owl"
+          label="About Artiom Sova"
+          aria-haspopup="dialog"
+          className="identity"
+          onClick={() => setPanel('Profile')}
         />
-        <Control icon="map" label="Atlas" onClick={() => setPanel('Atlas')} />
-        <Control
-          icon="trophy"
-          label="Battle report and achievements"
-          onClick={() => setPanel('Battle')}
-        />
-      </nav>
+        <span className="player-name" aria-hidden="true">
+          Artiom Sova
+        </span>
+        <nav className="map-tools" aria-label="Portfolio">
+          <Control
+            icon="folder"
+            label="Vaults"
+            onClick={() => setPanel('Vaults')}
+          />
+          <Control icon="map" label="Atlas" onClick={() => setPanel('Atlas')} />
+          <Control
+            icon="trophy"
+            label="Achievements"
+            onClick={() => setPanel('Achievements')}
+          />
+        </nav>
+      </header>
       <div className="map-camera" role="group" aria-label="Map controls">
         <Control
           icon="plus"

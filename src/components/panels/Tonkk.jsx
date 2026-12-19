@@ -36,7 +36,8 @@ function menu() {
   };
 }
 export default function Tonkk() {
-  const [game, draw] = useState(menu);
+  const [game, draw] = useState(() => newRun());
+  const running = game.status === 'playing';
   const engine = useRef(game),
     held = useRef(''),
     queue = useRef([]);
@@ -108,7 +109,7 @@ export default function Tonkk() {
     window.addEventListener('keyup', up);
     window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', pause);
-    frame = requestAnimationFrame(loop);
+    if (running) frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('keydown', down);
@@ -116,8 +117,7 @@ export default function Tonkk() {
       window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', pause);
     };
-  }, []);
-  const running = game.status === 'playing';
+  }, [running]);
   const lastMenu = useRef('ready');
   useEffect(() => {
     if (!running) lastMenu.current = game.status;

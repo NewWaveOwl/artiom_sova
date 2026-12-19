@@ -1,5 +1,20 @@
 import { terrainIds, distance } from '../utils/hexCoordinates.js';
 const key = 'new-dawn.exploration.v1';
+export const medalKey = 'new-dawn.achievements.v1';
+export const wakeKey = 'new-dawn.activated.v1';
+
+export function resetProgress(storage) {
+  try {
+    const store = storage ?? window.localStorage;
+    store.removeItem(key);
+    store.removeItem(medalKey);
+    // Clear activation last. Other open boards use this event to restart too.
+    store.removeItem(wakeKey);
+  } catch {
+    // With browser storage disabled the current game still resets in memory.
+  }
+}
+
 export const sightRange = 3;
 
 export function discover(game, at) {

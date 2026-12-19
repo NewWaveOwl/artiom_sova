@@ -1,12 +1,19 @@
 ---
+import SiteIcons from '../components/SiteIcons.astro';
 import Portfolio from '../components/Portfolio.jsx';
+import terrain from '../assets/game/ArtworkMap2.png?url';
+import breacher from '../assets/game/unit_breacher.png?url';
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ddeae6" />
+    <link rel="preload" as="image" href={breacher} />
+    <link rel="preload" as="image" href={terrain} />
+    <SiteIcons />
     <title>Artiom Sova | Portfolio</title>
   </head>
   <body>

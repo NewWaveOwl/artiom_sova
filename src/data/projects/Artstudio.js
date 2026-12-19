@@ -4,10 +4,10 @@ export default {
   color: '#292A25',
   accent: '#E9ED96',
   category: 'Personal work',
-  stack: 'Illustration / Composition',
-  description: 'Two studies in shape and composition.',
+  stack: 'Illustrator / Photoshop',
+  showCaptions: false,
   links: {},
-  images: ['TeaCup.png', 'flower_deconstruction.jpg'],
+  images: ['FracturedEye.png', 'HF1.jpg', 'TeaCup.png', 'flower_deconstruction.jpg'],
   number: 8,
   biome: 'Design',
 };

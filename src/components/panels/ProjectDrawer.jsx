@@ -1,12 +1,13 @@
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import Drawer from './Drawer';
-import PlannerPreview from './PlannerPreview';
-import Tonkk from './Tonkk';
+import VaultDemo from './VaultDemo';
+import { thumb } from './vaultMedia';
 import Control, { Glyph } from '../hud/Control';
 import { vaults } from '../../data/vaults';
 import source from '../../assets/projects/TONKK.cs.txt?url';
 import './ProjectDrawer.css';
 
+import { useCompactScreen } from '../../utils/useCompactScreen';
 const media = import.meta.glob(
   '../../assets/{projects,art}/*.{png,svg,jpg,mp4}',
   { query: '?url', import: 'default', eager: true },
@@ -17,49 +18,87 @@ const examples = {
   'VaultRace.png': 'Vault Race · Game poster',
   'SpeakerLayout.png': 'AllConnect · Speaker placement',
   'SpeakerCalibration.png': 'AllConnect · Manual calibration',
-  'TransitRoute.png': 'RND Transit · Route proposal',
+  'TransitMetroTrip.jpg': 'Android · Walking, métro and bus route',
+  'TransitMetroGuidance.jpg': 'Android · Transfer at Honoré-Beaugrand',
+  'TransitAndroidPlanner.png': 'RND Transit · Android planner',
+  'TransitAndroidRoute.png': 'RND Transit · Android route proposal',
+  'TransitRoute.png': 'RND Transit · Desktop route proposal',
   'TripPlanner.mp4': 'TravelTracker · Planning a trip',
   'Jac2026.svg': 'JAC Hacks 2026 · Event poster',
   'JacLogo.png': 'JAC Hacks 2026 · Community logo',
-  'Jac2027.svg': 'JAC Hacks 2027 · Background study',
+  'Jac2027.svg': 'JAC Hacks 2027 · Event poster',
+  'FracturedEye.png': 'Eye study · Fractured lines',
+  'HF1.jpg': 'Eye study · Red and blue',
   'TeaCup.png': 'Teacup',
   'flower_deconstruction.jpg': 'Flower deconstruction',
 };
-function Example({ file, old = false }) {
-  const src =
+function Example({ file, old = false, expanded = false }) {
+  const original =
     media['../../assets/projects/' + file] || media['../../assets/art/' + file];
   const alt = examples[file];
-  return file.endsWith('.mp4') ? (
+  const cover = thumb(file);
+  const video = file.endsWith('.mp4');
+  return video && !old ? (
     <video
-      src={src}
+      src={original}
+      preload="none"
+      poster={cover}
       aria-label={alt}
-      controls={!old}
+      controls
       muted
       playsInline
-      autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
       loop
     />
   ) : (
-    <img src={src} alt={old ? '' : alt} />
+    <img
+      decoding="async"
+      src={expanded && !old ? original : cover || original}
+      onError={(e) => {
+        if (!video && e.currentTarget.getAttribute('src') !== original)
+          e.currentTarget.src = original;
+      }}
+      alt={old ? '' : alt}
+    />
   );
 }
-function Gallery({ images }) {
+function Gallery({ images, showCaptions = true }) {
+  const compact = useCompactScreen();
   const [n, change] = useState(0),
     [previous, setPrevious] = useState(null);
   const viewer = useRef(null),
     picture = useRef(null);
   const [large, setLarge] = useState(false);
+  const playback = useRef(null);
+  const returnFocus = useRef(false);
   useLayoutEffect(() => {
+    // Only one player is mounted. Preserve a started clip when switching
+    // between the small and fullscreen viewers without loading idle videos.
+    const resume = playback.current;
+    playback.current = null;
+    if (resume) {
+      const node = (large ? viewer : picture).current.querySelector('video');
+      if (node) {
+        node.preload = 'metadata';
+        node.currentTime = resume.time;
+        if (resume.playing) node.play().catch(() => {});
+      }
+    }
     if (large)
       viewer.current
         .querySelector('button.picture, video')
         ?.focus({ preventScroll: true });
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      (picture.current.querySelector('video') || picture.current).focus({
+        preventScroll: true,
+      });
+    }
   }, [large]);
   const multiple = images.length > 1;
   const file = images[n],
     video = file.endsWith('.mp4');
   function step(by) {
-    setPrevious(n);
+    if (!compact) setPrevious(n);
     change((n + images.length + by) % images.length);
   }
   useEffect(() => {
@@ -70,6 +109,9 @@ function Gallery({ images }) {
   function zoom(open) {
     const el = viewer.current;
     const r = picture.current.getBoundingClientRect();
+    const clip = video && (open ? picture.current : el).querySelector('video');
+    if (clip && clip.readyState > 0)
+      playback.current = { time: clip.currentTime, playing: !clip.paused };
     if (open) {
       el.showModal();
       setLarge(true);
@@ -77,10 +119,8 @@ function Gallery({ images }) {
     function finish() {
       if (!open) {
         el.close();
+        returnFocus.current = true;
         setLarge(false);
-        (picture.current.querySelector('video') || picture.current).focus({
-          preventScroll: true,
-        });
       }
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
@@ -109,9 +149,9 @@ function Gallery({ images }) {
   }
   function frame(expanded) {
     return (
-      <figure className="gallery">
+      <figure className="gallery" inert={large && !expanded}>
         <div className="media-slot">
-          {previous !== null && (
+          {previous !== null && (!large || expanded) && (
             <div
               key={'old' + previous}
               className="media-old"
@@ -128,7 +168,9 @@ function Gallery({ images }) {
               tabIndex={-1}
               key={file}
             >
-              {(!large || expanded) && <Example file={file} />}
+              {(!large || expanded) && (
+                <Example file={file} expanded={expanded} />
+              )}
             </div>
           ) : (
             <button
@@ -137,7 +179,7 @@ function Gallery({ images }) {
               onClick={() => zoom(!expanded)}
               aria-label={(expanded ? 'Shrink ' : 'Enlarge ') + examples[file]}
             >
-              <Example key={file} file={file} />
+              <Example key={file} file={file} expanded={expanded} />
             </button>
           )}
         </div>
@@ -150,9 +192,11 @@ function Gallery({ images }) {
               onClick={() => step(-1)}
             />
           )}
-          <span className="caption" aria-live="polite" key={file}>
-            {examples[file]}
-          </span>
+          {showCaptions && (
+            <span className="caption" aria-live="polite" key={file}>
+              {examples[file]}
+            </span>
+          )}
           {multiple && (
             <Control
               icon="arrow"
@@ -189,6 +233,8 @@ function Gallery({ images }) {
   );
 }
 export default function ProjectDrawer({ vault, close, open }) {
+  const compact = useCompactScreen();
+  const [metroOpen, setMetroOpen] = useState(false);
   const { name, stack, description, links, number, category, images } = vault;
   const game = number === 10;
   return (
@@ -198,10 +244,27 @@ export default function ProjectDrawer({ vault, close, open }) {
           <small>{category}</small>
           <h1>{name}</h1>
           <div className="stack">{stack}</div>
-          <p>{description}</p>
-          {number === 3 && <PlannerPreview />}
-          {game && <Tonkk />}
-          {images.length > 0 && <Gallery images={images} />}
+          {description && <p>{description}</p>}
+          {(number === 3 || game) && <VaultDemo game={game} mobile={compact} />}
+          {vault.routing && (
+            <div className="routing">
+              <h2>Random routing</h2>
+              <p>{vault.routing}</p>
+            </div>
+          )}
+          {number === 3 ? (
+            <details
+              className="metro-example"
+              onToggle={(e) => setMetroOpen(e.currentTarget.open)}
+            >
+              <summary>View a métro trip on Android</summary>
+              {metroOpen && <Gallery images={images} />}
+            </details>
+          ) : (
+            images.length > 0 && (
+              <Gallery images={images} showCaptions={vault.showCaptions} />
+            )
+          )}
           {number === 9 && (
             <nav className="skills">
               {[1, 2, 10, 3, 4, 5, 6, 7].map((id) => {

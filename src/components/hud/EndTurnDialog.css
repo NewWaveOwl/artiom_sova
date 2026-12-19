@@ -1,0 +1,46 @@
+dialog.end-turn-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(358px, 100% - 24px);
+  height: fit-content;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 14px;
+  animation: briefing-in 0.22s ease-out;
+}
+.end-turn-dialog::backdrop {
+  background: rgb(18 44 53 / 0.22);
+}
+.end-turn-dialog h2 {
+  font: 680 22px/1.2 var(--heading);
+  margin: 0;
+}
+.end-turn-dialog p {
+  margin: 8px 0 18px;
+  font-size: 15px;
+}
+.end-turn-dialog footer {
+  display: flex;
+  gap: 8px;
+}
+.end-turn-dialog button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  flex: 1;
+  border-radius: 9px;
+  background: var(--paper);
+}
+.end-turn-dialog button:first-child {
+  flex: 1.25;
+  background: var(--grid-lilac);
+}
+.end-turn-dialog button:hover {
+  background: var(--grid-blue);
+}

@@ -8,9 +8,17 @@ export default function Profile({ close }) {
     motion = useRef(null);
   useLayoutEffect(() => {
     const panel = dialog.current;
-    panel.showModal();
+    panel.show();
+    function escape(event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      dismiss();
+    }
+    window.addEventListener('keydown', escape, true);
     motion.current = animatePortrait(panel);
     return () => {
+      window.removeEventListener('keydown', escape, true);
       motion.current?.revert();
       panel.close();
     };
@@ -21,18 +29,7 @@ export default function Profile({ close }) {
     tl.eventCallback('onReverseComplete', close).timeScale(2.2).reverse();
   }
   return (
-    <dialog
-      ref={dialog}
-      className="profile"
-      aria-labelledby="profile-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        dismiss();
-      }}
-      onClick={(e) => {
-        if (e.target === dialog.current) dismiss();
-      }}
-    >
+    <dialog ref={dialog} className="profile" aria-labelledby="profile-title">
       <header>
         <Control icon="owl" label="Collapse profile" onClick={dismiss} />
         <div className="profile-name">

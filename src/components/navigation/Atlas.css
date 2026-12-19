@@ -60,7 +60,7 @@
 .map .atlas-vault .glyph {
   scale: 0.84;
 }
-.map .atlas-vault:is(:hover, :focus-visible) .glyph::before {
+.map .atlas-vault:is(:hover, :focus-visible) .glyph {
   background: #fff;
 }
 @container (width < 660px) {
@@ -140,5 +140,17 @@
   .visited-list button {
     white-space: nowrap;
     flex: none;
+  }
+}
+
+.map .tower-dot {
+  position: absolute;
+  translate: -50% -50%;
+  scale: 0.54;
+  pointer-events: none;
+}
+@container (width < 660px) {
+  .map .tower-dot {
+    scale: 0.43;
   }
 }

@@ -1,4 +1,5 @@
-import { useRef, useLayoutEffect } from 'react';
+import { useRef, useLayoutEffect, useContext } from 'react';
+import { MapScene } from './MapArt';
 import { cell, neighbors, distance } from '../../utils/hexCoordinates';
 import { towers, inSight } from '../../actions/startGame';
 import { field, terrainProps } from './Terrain';
@@ -14,7 +15,7 @@ function Tint({ ids, type }) {
     <path className={type + (path ? '' : ' faded')} d={path || last.current} />
   );
 }
-export default function Highlights({ game, tower, moves }) {
+export default function Highlights({ game, tower, moves, compact }) {
   // Keep the original tile texture. Tint it in place when previewing healing or a move.
   const healers = towers.filter(
     (id) =>
@@ -26,6 +27,15 @@ export default function Highlights({ game, tower, moves }) {
     (id) => inSight(game, id) && !moves.includes(id),
   );
 
+  const scene = useContext(MapScene);
+  const moveKey = reachable.join('|'),
+    healKey = healing.join('|');
+  useLayoutEffect(() => {
+    if (!scene) return;
+    scene.highlights(reachable, healing);
+    return () => scene.highlights([], []);
+  }, [scene, moveKey, healKey]);
+  if (scene || (compact && !reachable.length && !healing.length)) return null;
   return (
     <svg className="tile-tint" aria-hidden="true" {...terrainProps(field)}>
       <Tint ids={reachable} type="reachable" />

@@ -151,3 +151,25 @@ export function cell(id) {
     rise = hex.height / 2;
   return `M${x - radius} ${y}l${radius / 2} -${rise}h${radius}l${radius / 2} ${rise}l-${radius / 2} ${rise}h-${radius}Z`;
 }
+
+// The nearest column may change at the slanted edges of flat-top hexes.
+// Test the neighbouring column too, using the same measurements as cell().
+const centers = tiles.map((id) => ({ id, ...point(id) }));
+export function tileAt(x, y) {
+  const halfWidth = (hex.width * terrain.scale) / 2;
+  const halfHeight = (hex.height * terrain.scale) / 2;
+  for (const { id, left, top } of centers) {
+    const dx = Math.abs(x - left),
+      dy = Math.abs(y - top);
+    if (
+      dx <= halfWidth &&
+      dy <= halfHeight &&
+      dx + (dy * halfWidth) / (2 * halfHeight) <= halfWidth
+    )
+      return id;
+  }
+}
+export function placement(id) {
+  const { left, top } = point(id);
+  return { transform: 'translate(' + left + 'px,' + top + 'px)' };
+}

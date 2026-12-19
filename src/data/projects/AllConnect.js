@@ -6,7 +6,7 @@ export default {
   category: 'Spatial audio',
   stack: 'Kotlin / Compose / WASAPI',
   description:
-    'Position speakers in a virtual room and adjust the delay and EQ for each output.',
+    'I had a collection of Bluetooth speakers and wanted a simple way to turn them into a 7.1 surround system. I built AllConnect to place each speaker in a virtual room and fine-tune its delay and EQ.',
   links: {
     GitHub: 'https://github.com/NewWaveOwl/ConnectAllSpeakers',
   },

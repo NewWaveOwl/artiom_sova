@@ -22,7 +22,10 @@ export default function Death({ respawn, variant = 0 }) {
     >
       <h1 id="death-title">You died</h1>
       <button autoFocus onClick={leave}>
-        Tap or press <kbd>SPACE</kbd> to respawn
+        <span className="key-prompt">
+          Press <kbd>SPACE</kbd> to respawn
+        </span>
+        <span className="tap-prompt">Tap to respawn</span>
       </button>
     </div>
   );
