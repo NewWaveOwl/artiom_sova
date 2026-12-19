@@ -12,8 +12,8 @@ export function usePanelMotion(ref, close) {
     const dialog = element instanceof HTMLDialogElement;
     if (dialog) element.showModal();
     const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (motion && dialog && compactScreen()) {
-      // One composited layer. Avoid measuring and animating each gallery control.
+    if (motion && compactScreen()) {
+      // Use one transition for the entire Atlas or drawer on phones.
       slide.current = element.animate(
         [
           { opacity: 0, transform: 'translateY(18px)' },

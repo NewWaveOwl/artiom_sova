@@ -1,31 +1,73 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePanelMotion } from '../../motion/animateDrawer';
 import { vaults } from '../../data/vaults';
 import { center } from '../../utils/hexCoordinates';
 import { bases, towers } from '../../actions/startGame';
 import Control, { Glyph } from '../hud/Control';
-import Terrain from '../board/Terrain';
+import Terrain, { field } from '../board/Terrain';
+import { atlasPreview, extent } from './atlasMap';
 import './Atlas.css';
 
-function extent(known) {
-  const positions = [...known].map(center);
-  const xs = positions.map((p) => p.x),
-    ys = positions.map((p) => p.y);
-  const left = Math.min(...xs) - 75,
-    top = Math.min(...ys) - 72;
-  return {
-    left,
-    top,
-    w: Math.max(...xs) + 75 - left,
-    h: Math.max(...ys) + 72 - top,
-  };
+function AtlasSnapshot({ land, explored, bounds }) {
+  const ref = useRef(null);
+  const [failed, fail] = useState(false);
+  const preview = useMemo(
+    () => atlasPreview(explored, bounds, field),
+    [explored, bounds],
+  );
+  useLayoutEffect(() => {
+    if (failed) return;
+    const target = ref.current;
+    const source = land.current;
+    target.width = preview.width;
+    target.height = preview.height;
+    const fallback = () => fail(true);
+    target.addEventListener('contextlost', fallback);
+    try {
+      const ctx = target.getContext('2d');
+      if (!ctx || !source?.width || !source.height) fallback();
+      else {
+        // Clip BEFORE copying the existing land so even the first frame
+        // shows only discovered hexes. Never read back the WebGL scene.
+        ctx.setTransform(...preview.transform);
+        ctx.clip(new Path2D(preview.mask));
+        ctx.drawImage(source, ...preview.destination);
+      }
+    } catch {
+      fallback();
+    }
+    return () => {
+      target.removeEventListener('contextlost', fallback);
+      target.width = target.height = 0;
+    };
+  }, [failed, land, preview]);
+
+  if (failed)
+    return (
+      <svg
+        className="terrain"
+        role="img"
+        aria-label="Explored terrain"
+        viewBox={[bounds.left, bounds.top, bounds.w, bounds.h].join(' ')}
+      >
+        <path d={preview.mask} fill="#a2bfac" stroke="#73998c" />
+      </svg>
+    );
+  return (
+    <canvas
+      ref={ref}
+      className="terrain"
+      role="img"
+      aria-label="New Dawn terrain"
+    />
+  );
 }
-export default function Atlas({ close, focus, game, open }) {
+export default function Atlas({ close, focus, game, open, land }) {
   const ref = useRef(null);
   const dismiss = usePanelMotion(ref, close);
   const { explored, visited } = game;
   const known = (id) => explored.has(id);
-  const bounds = extent(explored);
+  const bounds = useMemo(() => extent(explored), [explored]);
   function position(id) {
     const { x, y } = center(id);
     return {
@@ -56,7 +98,11 @@ export default function Atlas({ close, focus, game, open }) {
       </header>
       <div className="chart">
         <div className="map" style={{ '--ratio': bounds.w / bounds.h }}>
-          <Terrain explored={explored} bounds={bounds} />
+          {land ? (
+            <AtlasSnapshot land={land} explored={explored} bounds={bounds} />
+          ) : (
+            <Terrain explored={explored} bounds={bounds} />
+          )}
           {towers.filter(known).map((id) => (
             <span
               className="tower-dot"

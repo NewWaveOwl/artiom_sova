@@ -144,6 +144,7 @@ function BoardSession({ reset }) {
   const [review, setReview] = useState(null);
   const [hidden, setHidden] = useState(() => document.hidden);
   const world = useRef(null);
+  const land = useRef(null);
   const press = useRef(null);
   const unit = player(game),
     tile = unit.at;
@@ -525,6 +526,7 @@ function BoardSession({ reset }) {
           <div ref={world} className="world" style={camera.style}>
             {mobile || board.enabled ? (
               <MobileMap
+                land={land}
                 explored={explored}
                 upload={board.upload}
                 fallbackRenderer={board.fallback}
@@ -767,7 +769,13 @@ function BoardSession({ reset }) {
         />
       )}
       {panel === 'Atlas' && (
-        <Atlas game={game} close={close} focus={focus} open={setPanel} />
+        <Atlas
+          game={game}
+          close={close}
+          focus={focus}
+          open={setPanel}
+          land={mobile ? land : null}
+        />
       )}
       {game.dead && <Death respawn={respawn} />}
       {panel === 'Achievements' && (

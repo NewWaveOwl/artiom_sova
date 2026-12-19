@@ -191,9 +191,8 @@ function fogPainter(canvas, cloud, haze) {
     ctx.restore();
   };
 }
-function MobileMap({ explored, upload, fallbackRenderer }) {
-  const land = useRef(null),
-    fog = useRef(null);
+function MobileMap({ land, explored, upload, fallbackRenderer }) {
+  const fog = useRef(null);
   const [paint, setPaint] = useState(null);
   const [failed, fail] = useState(false);
   useLayoutEffect(() => {
@@ -262,7 +261,7 @@ function MobileMap({ explored, upload, fallbackRenderer }) {
         });
       }
     };
-  }, [failed, upload, fallbackRenderer]);
+  }, [failed, land, upload, fallbackRenderer]);
   useLayoutEffect(() => {
     if (!paint) return;
     try {
@@ -318,6 +317,7 @@ function MobileMap({ explored, upload, fallbackRenderer }) {
 export default memo(
   MobileMap,
   (a, b) =>
+    a.land === b.land &&
     a.explored.size === b.explored.size &&
     a.upload === b.upload &&
     a.fallbackRenderer === b.fallbackRenderer,
