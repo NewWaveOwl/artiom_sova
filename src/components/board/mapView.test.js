@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inFrame, mapRenderer, pixelRatio, project } from './mapView.js';
+import {
+  inFrame,
+  mapRenderer,
+  pixelRatio,
+  project,
+  walkMonitor,
+} from './mapView.js';
 import { constrain, gestureView } from '../../utils/cameraBounds.js';
 import { point, tileAt, tiles } from '../../utils/hexCoordinates.js';
 import { textureKey } from './mapTextures.js';
@@ -10,6 +16,30 @@ test('the original map remains selectable on phones and default on desktop', () 
   assert.equal(mapRenderer(true, 'classic'), false);
   assert.equal(mapRenderer(false, 'pixi'), true);
   assert.equal(mapRenderer(false, null), false);
+});
+
+test('only sustained slow walks trigger a renderer switch', () => {
+  const slow = walkMonitor();
+  for (let now = 0; now < 1500; now += 50) assert.equal(slow(now, true), false);
+  assert.equal(slow(1500, true), true);
+  const normal = walkMonitor();
+  for (let i = 0; i < 100; i++) {
+    const now = i * 1000;
+    assert.equal(normal(now, false), false);
+    assert.equal(normal(now + 700, true), false);
+    for (let j = 1; j < 9; j++)
+      assert.equal(normal(now + 700 + j * 33, true), false);
+  }
+});
+
+test('a loading hitch or time in a background tab does not count as a slow walk', () => {
+  const slow = walkMonitor();
+  for (let now = 0; now <= 1000; now += 100)
+    assert.equal(slow(now, true), false);
+  assert.equal(slow(1900, true), false);
+  assert.equal(slow(12000, true), false);
+  for (let now = 12050; now <= 12500; now += 50)
+    assert.equal(slow(now, true), false);
 });
 
 test('camera zoom cannot grow the display buffer on a high-DPR phone', () => {

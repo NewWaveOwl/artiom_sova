@@ -20,14 +20,14 @@ export function usePixiBoard(mobile, world, camera, paused, briefing) {
     setFailed(true);
   }, []);
   const upload = useCallback(
-    (kind, source, rect) => {
+    (kind, source, rect, reveal) => {
       if (!source) {
         surfaces.current.clear();
         return;
       }
       surfaces.current.set(kind, [source, rect]);
       try {
-        gpu.current?.surface(kind, source, rect);
+        gpu.current?.surface(kind, source, rect, reveal);
       } catch (error) {
         fallback(error);
       }
@@ -47,7 +47,12 @@ export function usePixiBoard(mobile, world, camera, paused, briefing) {
       try {
         const { createScene } = await import('./pixiScene');
         if (disposed) return;
-        instance = await createScene(node, world.current, fail);
+        instance = await createScene(
+          node,
+          world.current,
+          fail,
+          mobile && choice !== 'pixi',
+        );
         if (disposed) {
           instance.destroy();
           return;
@@ -68,7 +73,7 @@ export function usePixiBoard(mobile, world, camera, paused, briefing) {
       instance?.destroy();
       setScene(null);
     };
-  }, [enabled, world, gpu, fallback]);
+  }, [enabled, world, gpu, fallback, mobile, choice]);
   useLayoutEffect(() => {
     scene?.pause(paused);
   }, [scene, paused]);
