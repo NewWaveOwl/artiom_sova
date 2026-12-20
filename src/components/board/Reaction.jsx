@@ -8,7 +8,7 @@ const strikes = {
   Hawk: 190,
   Rebel: 160,
   Engineer: 160,
-  Repair: 280,
+  Repair: 400,
   Protectors: 340,
   Railgunner: 400,
   Sunlight: 430,
@@ -74,13 +74,21 @@ export default function Reaction({ event, lane, anchor }) {
         style={{
           ...start,
           width: length,
+          '--flight': length + 'px',
           rotate: Math.atan2(dy, dx) + 'rad',
           '--delay': delay + 'ms',
           '--impact': contact + delay + 'ms',
           '--strength': Math.min(1, 195 / (length || 1)),
         }}
       >
-        {from && (
+        {from && weapon === 'Repair' && (
+          <>
+            <i className="part" />
+            <i className="part" />
+            <i className="part" />
+          </>
+        )}
+        {from && weapon !== 'Repair' && (
           <>
             <i className="launch" />
             <i className="travel" />

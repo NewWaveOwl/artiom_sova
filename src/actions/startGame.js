@@ -68,9 +68,9 @@ export function startGame(vaults, round = 1) {
   for (const side of teams) {
     const blue = side === 'Blue';
     const formation = blue
-      ? ['-1,-1', '-3,1', '-6,2', '-9,-3']
-      : ['1,1', '3,-1', '6,0', '9,3'];
-    const roster = ['Breacher', 'Sunlight', 'Protectors', 'Hawk'];
+      ? ['-1,-1', '-3,1', '-6,2', '-9,-3', '-6,0']
+      : ['1,1', '3,-1', '6,0', '9,3', '7,1'];
+    const roster = ['Breacher', 'Sunlight', 'Protectors', 'Hawk', 'Engineer'];
     roster.forEach((kind, i) =>
       troops.push(soldier(side + i, kind, side, formation[i], true)),
     );
@@ -172,7 +172,7 @@ export function closestVault(g, vaults) {
   return best;
 }
 // The Engineer services robots only. Rebels and Engineers are infantry.
-export function damagedRobots(g, engineer) {
+export function alliedRobots(g, engineer) {
   if (engineer.kind !== 'Engineer' || !engineer.team || engineer.acted)
     return [];
   return [...g.pilots, ...g.troops].filter(
@@ -180,9 +180,11 @@ export function damagedRobots(g, engineer) {
       u.team === engineer.team &&
       u.kind !== 'Rebel' &&
       u.kind !== 'Engineer' &&
-      u.hp > 0 &&
-      u.hp < stats[u.kind].hp,
+      u.hp > 0,
   );
+}
+export function damagedRobots(g, engineer) {
+  return alliedRobots(g, engineer).filter((u) => u.hp < stats[u.kind].hp);
 }
 export function repairAmount(robot) {
   const max = stats[robot.kind].hp;

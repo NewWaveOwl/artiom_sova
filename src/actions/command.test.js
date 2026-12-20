@@ -28,7 +28,7 @@ const peacefulTurn = (g) => advanceTurn({ ...g, order: [] }, { type: 'end' });
 test('skipping the final unit waits for input and leaves the order and opponent untouched', () => {
   let g = build(join(), 'Rebel');
   const before = g.troops.filter((u) => u.team === 'Red');
-  for (let left = 6; left > 0; left--) {
+  for (let left = 7; left > 0; left--) {
     const pending = pendingOrders(g);
     assert.equal(pending.length, left);
     g = select(g, pending[0].id);
@@ -47,7 +47,7 @@ test('skipping the final unit waits for input and leaves the order and opponent 
   g = peacefulTurn(g);
   assert.equal(g.turn, 2);
   assert.equal(g.armies.Blue.queue, null);
-  assert.equal(pendingOrders(g).length, 7);
+  assert.equal(pendingOrders(g).length, 8);
   assert.ok(commandUnits(g).every((u) => !u.skipped));
 });
 
@@ -101,7 +101,7 @@ for (const team of teams) {
     () => {
       let g = join(team);
       const units = commandUnits(g);
-      assert.equal(units.length, 6);
+      assert.equal(units.length, 7);
       for (const u of units) {
         g = select(g, u.id);
         assert.equal(player(g).at, u.at);
@@ -160,7 +160,7 @@ test('losing a selected army unit restores control to the visitor', () => {
   );
   assert.equal(g.dead, false);
   assert.equal(g.selected, 'Breacher');
-  assert.equal(commandUnits(g).length, 5);
+  assert.equal(commandUnits(g).length, 6);
 });
 test('a commanded unit can capture a resource site', () => {
   const g = select(join(), 'Blue3');
