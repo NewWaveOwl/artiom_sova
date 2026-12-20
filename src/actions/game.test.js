@@ -617,7 +617,7 @@ test('the vault action follows every step, including consecutive vaults mid-rout
     'Interface design',
   );
   const arrival = next(opened, 'step');
-  assert.equal(vaultAtPlayer(arrival, vaults).name, 'JAC Hacks');
+  assert.equal(vaultAtPlayer(arrival, vaults).name, 'Campus Events');
   assert.equal(vaultAtPlayer({ ...arrival, dead: true }, vaults), undefined);
   assert.equal(
     vaultAtPlayer({ ...arrival, winner: 'Blue' }, vaults),

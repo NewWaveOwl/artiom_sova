@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import Drawer from './Drawer';
 import VaultDemo from './VaultDemo';
 import { thumb } from './vaultMedia';
+import { previewName } from '../../utils/vaultPreview';
 import Control, { Glyph } from '../hud/Control';
 import { vaults } from '../../data/vaults';
 import source from '../../assets/projects/TONKK.cs.txt?url';
@@ -9,9 +10,19 @@ import './ProjectDrawer.css';
 
 import { useCompactScreen } from '../../utils/useCompactScreen';
 const media = import.meta.glob(
-  '../../assets/{projects,art}/*.{png,svg,jpg,mp4}',
+  '../../assets/{projects,art}/*.{png,svg,jpg,mp4,webp}',
   { query: '?url', import: 'default', eager: true },
 );
+const tiles = import.meta.glob('../../assets/compact/vaults/strip/*.webp', {
+  query: '?url&no-inline',
+  import: 'default',
+  eager: true,
+});
+const mobilePosters = import.meta.glob('../../assets/compact/Jac202*.webp', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
 const examples = {
   'NewDawn.png': 'New Dawn · Original C# game',
   'NewDawnEditor.png': 'New Dawn · Map editor',
@@ -25,16 +36,22 @@ const examples = {
   'TransitRoute.png': 'RND Transit · Desktop route proposal',
   'TripPlanner.mp4': 'TravelTracker · Planning a trip',
   'Jac2026.svg': 'JAC Hacks 2026 · Event poster',
-  'JacLogo.png': 'JAC Hacks 2026 · Community logo',
   'Jac2027.svg': 'JAC Hacks 2027 · Event poster',
+  'CodingPrint.webp': 'JAC Coding Competition · Print poster',
+  'CodingScreen.webp': 'JAC Coding Competition · Campus screen',
+  'CodingStudy.webp': 'JAC Coding Competition · Early concept',
+  'JacSponsorPost.webp': 'JAC Hacks · Sponsor spotlight',
+  'JacSponsorCover.webp': 'JAC Hacks · Sponsorship cover',
   'FracturedEye.png': 'Eye study · Fractured lines',
   'HF1.jpg': 'Eye study · Red and blue',
   'TeaCup.png': 'Teacup',
   'flower_deconstruction.jpg': 'Flower deconstruction',
 };
-function Example({ file, old = false, expanded = false }) {
+function Example({ file, old = false, expanded = false, compact = false }) {
   const original =
-    media['../../assets/projects/' + file] || media['../../assets/art/' + file];
+    (compact && mobilePosters['../../assets/compact/' + previewName(file)]) ||
+    media['../../assets/projects/' + file] ||
+    media['../../assets/art/' + file];
   const alt = examples[file];
   const cover = thumb(file);
   const video = file.endsWith('.mp4');
@@ -61,7 +78,7 @@ function Example({ file, old = false, expanded = false }) {
     />
   );
 }
-function Gallery({ images, showCaptions = true }) {
+function Gallery({ images, showCaptions = true, thumbnailStrip }) {
   const compact = useCompactScreen();
   const [n, change] = useState(0),
     [previous, setPrevious] = useState(null);
@@ -98,6 +115,7 @@ function Gallery({ images, showCaptions = true }) {
   const file = images[n],
     video = file.endsWith('.mp4');
   function step(by) {
+    if (!by) return;
     if (!compact) setPrevious(n);
     change((n + images.length + by) % images.length);
   }
@@ -179,7 +197,12 @@ function Gallery({ images, showCaptions = true }) {
               onClick={() => zoom(!expanded)}
               aria-label={(expanded ? 'Shrink ' : 'Enlarge ') + examples[file]}
             >
-              <Example key={file} file={file} expanded={expanded} />
+              <Example
+                key={file}
+                file={file}
+                expanded={expanded}
+                compact={compact}
+              />
             </button>
           )}
         </div>
@@ -210,6 +233,32 @@ function Gallery({ images, showCaptions = true }) {
             onClick={() => zoom(!expanded)}
           />
         </figcaption>
+        {thumbnailStrip && !expanded && (
+          <div
+            className="poster-strip"
+            role="group"
+            aria-label="Choose a design"
+          >
+            {images.map((image, i) => (
+              <button
+                key={image}
+                aria-label={examples[image]}
+                aria-pressed={i === n}
+                onClick={() => step(i - n)}
+              >
+                <img
+                  src={
+                    tiles[
+                      '../../assets/compact/vaults/strip/' + previewName(image)
+                    ]
+                  }
+                  alt=""
+                  decoding="async"
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </figure>
     );
   }
@@ -262,7 +311,11 @@ export default function ProjectDrawer({ vault, close, open }) {
             </details>
           ) : (
             images.length > 0 && (
-              <Gallery images={images} showCaptions={vault.showCaptions} />
+              <Gallery
+                images={images}
+                showCaptions={vault.showCaptions}
+                thumbnailStrip={vault.thumbnailStrip}
+              />
             )
           )}
           {number === 9 && (

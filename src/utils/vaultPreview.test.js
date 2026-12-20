@@ -24,6 +24,23 @@ test('all gallery items, the movie poster and both planner covers have small Web
     assert.ok(img.length < 100 * 1024, name);
   }
 });
+test('Campus Events keeps the visited tile, cover and seven lightweight design shortcuts', () => {
+  const events = vaults.find((v) => v.id === '-4,-6');
+  assert.equal(events.name, 'Campus Events');
+  assert.equal(events.thumbnailStrip, true);
+  assert.equal(nearestPreview(vaults, events.id, null, true), 'Jac2027.svg');
+  assert.equal(new Set(events.images).size, 7);
+  for (const file of events.images) {
+    const tiny = readFileSync(
+      new URL(
+        '../assets/compact/vaults/strip/' + previewName(file),
+        import.meta.url,
+      ),
+    );
+    assert.equal(tiny.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(tiny.length < 5 * 1024);
+  }
+});
 test('approach only warms the closest cover, honoring a tied destination and the visible planner layout', () => {
   assert.equal(nearestPreview(vaults, '0,0', '2,-2', true), 'NewDawn.png');
   assert.equal(nearestPreview(vaults, '3,1', null, true), 'TransitPhone.png');
