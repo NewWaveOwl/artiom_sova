@@ -102,19 +102,47 @@
 .Repair {
   --tint: #7ef6b0;
 }
-.Repair .travel,
 .Repair .contact {
-  width: 24px;
-  height: 24px;
   mask: url('../../assets/game/grid-heal.svg') center/contain no-repeat;
   filter: none;
-}
-.Repair .travel {
-  animation: fly 0.28s var(--delay) ease-in-out;
-}
-.Repair .contact {
   width: 40px;
   height: 40px;
+}
+.Repair .part {
+  mask: url('../../assets/game/grid-heal.svg') center/contain no-repeat;
+  filter: none;
+  width: 15px;
+  height: 15px;
+  --arc: -12px;
+  --lag: 0ms;
+  animation: repair-flight 340ms calc(var(--delay) + var(--lag)) ease-in-out;
+}
+.Repair .part:nth-child(2) {
+  --arc: 9px;
+  --lag: 60ms;
+  width: 18px;
+  height: 18px;
+}
+.Repair .part:nth-child(3) {
+  --arc: -4px;
+  --lag: 120ms;
+}
+@keyframes repair-flight {
+  0% {
+    transform: translateX(0) scale(0.45);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--flight) / 2), var(--arc)) scale(1);
+  }
+  100% {
+    transform: translateX(var(--flight)) scale(0.55);
+    opacity: 0;
+  }
 }
 :is(.Rebel, .Engineer) .contact {
   mask-image: url('../../assets/game/smoke_02.png');

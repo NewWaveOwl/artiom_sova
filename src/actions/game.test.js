@@ -139,7 +139,8 @@ test('both armies can produce a fifteenth unit and stop there', () => {
         !g.beacons.includes(at) &&
         teams.every((side) => distance(at, bases[side]) > 1),
     );
-    for (let i = 4; i < 15 - 1; i++)
+    const count = g.troops.filter((u) => u.team === team).length;
+    for (let i = count; i < cap - 1; i++)
       g.troops.push(soldier(team + i, 'Rebel', team, spaces.pop()));
     g.armies[team].queue = { kind: 'Rebel', left: 1 };
   }
@@ -233,7 +234,11 @@ test('winning side takes all sites, then both original squads restart after six 
   const fresh = advance(g, 6);
   assert.equal(fresh.winner, null);
   assert.equal(fresh.round, 2);
-  assert.equal(fresh.troops.length, 8);
+  assert.equal(fresh.troops.length, 10);
+  for (const team of teams)
+    assert.ok(
+      fresh.troops.some((t) => t.team === team && t.kind === 'Engineer'),
+    );
   assert.equal(fresh.side, null);
   assert.equal(fresh.selected, 'Breacher');
   assert.deepEqual(fresh.pilots, game.pilots);
@@ -612,7 +617,7 @@ test('the vault action follows every step, including consecutive vaults mid-rout
     'Interface design',
   );
   const arrival = next(opened, 'step');
-  assert.equal(vaultAtPlayer(arrival, vaults).name, 'JAC Hacks');
+  assert.equal(vaultAtPlayer(arrival, vaults).name, 'Campus Events');
   assert.equal(vaultAtPlayer({ ...arrival, dead: true }, vaults), undefined);
   assert.equal(
     vaultAtPlayer({ ...arrival, winner: 'Blue' }, vaults),

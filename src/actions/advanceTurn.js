@@ -7,7 +7,7 @@ import {
   buildStatus,
   commandUnits,
   cap,
-  damagedRobots,
+  alliedRobots,
   effect,
   notify,
   pathsFor,
@@ -74,14 +74,16 @@ function produce(g, team) {
       'Protectors',
       'Hawk',
       'Railgunner',
-      'Engineer',
     ];
-    const next = order[a.serial % order.length];
-    // Keep one support specialist in an automated army to avoid repair loops.
-    const duplicate =
-      next === 'Engineer' &&
-      g.troops.some((u) => u.team === team && u.kind === next);
-    const kind = count <= 2 || duplicate ? 'Rebel' : next;
+    // Recheck after delivery. Don't cancel a paid order or duplicate a medic.
+    const staffed = g.troops.some(
+      (u) => u.team === team && u.kind === 'Engineer',
+    );
+    const kind = !staffed
+      ? 'Engineer'
+      : count <= 2
+        ? 'Rebel'
+        : order[a.serial % order.length];
     const { cost, time } = stats[kind];
     if (a.alloy >= cost && a.fuel >= time) {
       orderUnit(a, kind);
@@ -95,9 +97,158 @@ function claimSite(g, u) {
     effect(g, u.at, u.team + ' secured ' + mine.type, null, 'impact');
   }
 }
+function armyObstacles(g, u) {
+  const occupied = blocked(g, u);
+  for (const at of [...reserves, ...g.beacons]) occupied.add(at);
+  return occupied;
+}
+
+function march(g, unit, route) {
+  const trail = route.slice(0, stats[unit.kind].speed);
+  unit.at = trail.at(-1);
+  unit.trail = trail;
+  claimSite(g, unit);
+  return Math.min(850, 220 * trail.length);
+}
+
+// Attacks can cross impassable terrain, but movement to a firing position
+// cannot. Only the static range of each weapon is cached between turns.
+const fireZones = new Map();
+function fireZone(at, range) {
+  const key = at + ':' + range;
+  if (!fireZones.has(key)) {
+    const [q, h] = at.split(',').map(Number);
+    const zone = [];
+    for (let x = -range; x <= range; x++) {
+      const reach = 2 * range - Math.abs(x);
+      for (let y = -reach; y <= reach; y += 2) zone.push(q + x + ',' + (h + y));
+    }
+    fireZones.set(key, zone);
+  }
+  return fireZones.get(key);
+}
+
+function forecast(g, engineer, foes) {
+  const current = new Set(),
+    next = new Set();
+  for (const foe of foes) {
+    const { range, speed } = stats[foe.kind];
+    for (const tile of fireZone(foe.at, range)) current.add(tile);
+    const manual = foe.team === g.side;
+    const obstacles = manual ? blocked(g, foe) : armyObstacles(g, foe);
+    if (manual && !g.pilots.includes(foe)) obstacles.add('0,0');
+    obstacles.delete(engineer.at);
+    for (const at of routes(foe.at, obstacles, speed).keys())
+      for (const tile of fireZone(at, range)) next.add(tile);
+  }
+  return { current, next };
+}
+
+function support(g, engineer, foes) {
+  const robots = alliedRobots(g, engineer);
+  if (!robots.length) return false; // The last survivors can still attack HQ.
+  const speed = stats.Engineer.speed;
+  const { current, next } = forecast(g, engineer, foes);
+  const unsafe = (at) => current.has(at) || next.has(at);
+  const blockedTiles = armyObstacles(g, engineer);
+  // Block the whole firing zone so even intermediate steps stay out of range.
+  for (const at of current) blockedTiles.add(at);
+  const paths = routes(engineer.at, blockedTiles);
+  const exposed = unsafe(engineer.at);
+  if (!exposed) paths.set(engineer.at, []);
+
+  const choices = [];
+  for (const robot of robots) {
+    const health = robot.hp / stats[robot.kind].hp;
+    for (const at of neighbors(robot.at)) {
+      const route = paths.get(at);
+      if (!route) continue;
+      const stop = route[speed - 1] ?? at;
+      if (unsafe(stop)) continue;
+      // Repair this turn, approach a patient, or escort a healthy robot.
+      const priority = health === 1 ? 2 : route.length <= speed ? 0 : 1;
+      choices.push({ robot, route, priority, health });
+    }
+  }
+  const best = choices.sort(
+    (a, b) =>
+      a.priority - b.priority ||
+      a.health - b.health ||
+      a.route.length - b.route.length,
+  )[0];
+  if (best) {
+    const delay = best.route.length ? march(g, engineer, best.route) : 0;
+    if (best.priority === 0) repair(g, engineer, best.robot.id, delay);
+  } else if (exposed) {
+    // No safe patient. Get out of range and head back toward home.
+    const home = bases[engineer.team];
+    // If already surrounded by fire, allow crossing it only to escape.
+    const exits = routes(engineer.at, armyObstacles(g, engineer), speed);
+    const escape = [...exits.values()]
+      .filter(
+        (path) =>
+          !current.has(path.at(-1)) &&
+          (current.has(engineer.at) || !next.has(path.at(-1))),
+      )
+      .sort(
+        (a, b) =>
+          Number(next.has(a.at(-1))) - Number(next.has(b.at(-1))) ||
+          distance(a.at(-1), home) - distance(b.at(-1), home),
+      )[0];
+    if (escape) march(g, engineer, escape);
+    else {
+      const adjacent = foes.find((enemy) => distanceTo(engineer, enemy) === 1);
+      if (adjacent) strike(g, engineer, adjacent);
+    }
+  }
+  return true;
+}
+
+function shieldAllies(g, unit, delay) {
+  for (const ally of g.troops) {
+    if (ally.team !== unit.team || distanceTo(unit, ally) !== 1) continue;
+    ally.shield = true;
+    if (ally.kind === 'Engineer')
+      effect(g, ally.at, 'Shield', unit.at, 'heal', 'Shield', delay);
+  }
+}
+
+function assist(g, unit, foes) {
+  const spec = stats[unit.kind];
+  const retreat = unit.hp < spec.hp * 0.3 && unit.kind !== 'Rebel';
+  if (!retreat && unit.kind !== 'Protectors') return false;
+  const medics = g.troops.filter((ally) => {
+    if (ally.team !== unit.team || ally.kind !== 'Engineer') return false;
+    if (retreat) return true;
+    if (ally.shield || distanceTo(unit, ally) > spec.speed + 1) return false;
+    return foes.some((foe) => {
+      const { range, speed } = stats[foe.kind];
+      return distanceTo(foe, ally) <= range + speed;
+    });
+  });
+  if (!medics.length) return false;
+  const paths = routes(
+    unit.at,
+    armyObstacles(g, unit),
+    retreat ? Infinity : spec.speed,
+  );
+  paths.set(unit.at, []);
+  const route = medics
+    .flatMap((medic) => neighbors(medic.at))
+    .map((at) => paths.get(at))
+    .filter(Boolean)
+    .sort((a, b) => a.length - b.length)[0];
+  if (!route) return false;
+  const delay = route.length ? march(g, unit, route) : 0;
+  if (unit.kind === 'Protectors') shieldAllies(g, unit, delay);
+  return true;
+}
+
 function act(g, u) {
   const enemy = rival(u.team);
   const foes = [...g.troops, ...g.pilots].filter((t) => t.team === enemy);
+  if (u.kind === 'Engineer' && support(g, u, foes)) return;
+  if (u.kind !== 'Engineer' && assist(g, u, foes)) return;
   const hq = {
     id: enemy,
     team: enemy,
@@ -106,15 +257,6 @@ function act(g, u) {
     hp: g.armies[enemy].hp,
   };
   const spec = stats[u.kind];
-  const patient =
-    u.kind === 'Engineer'
-      ? damagedRobots(g, u).sort(
-          (a, b) =>
-            distanceTo(u, a) - distanceTo(u, b) ||
-            a.hp / stats[a.kind].hp - b.hp / stats[b.kind].hp,
-        )[0]
-      : null;
-  if (patient && repair(g, u, patient.id)) return;
   const inRange = () =>
     [...foes, hq]
       .filter((t) => distanceTo(u, t) <= spec.range)
@@ -125,9 +267,7 @@ function act(g, u) {
     return;
   }
 
-  const occupied = blocked(g, u);
-  for (const at of [...reserves, ...g.beacons]) occupied.add(at);
-  const options = routes(u.at, occupied);
+  const options = routes(u.at, armyObstacles(g, u));
   const home = bases[u.team];
   const threatened = foes.find((t) => distance(home, t.at) <= 3);
   const deposits = g.sites
@@ -141,8 +281,7 @@ function act(g, u) {
   if (retreat) {
     goal = home;
     u.retreated = true;
-  } else if (patient) goal = patient.at;
-  else if (threatened && distance(u.at, home) < 7) goal = threatened.at;
+  } else if (threatened && distance(u.at, home) < 7) goal = threatened.at;
   else if (scout && deposits.length && distanceTo(u, deposits[0]) < 10)
     goal = deposits[0].at;
   else if (closest && distanceTo(u, closest) <= 5 && distanceTo(u, hq) > 4)
@@ -158,18 +297,10 @@ function act(g, u) {
     }
   }
   if (!route) return;
-  const stride = Math.min(route.length, spec.speed);
-  const from = u.at;
-  u.at = route[stride - 1];
-  claimSite(g, u);
-  if (from !== u.at) u.trail = route.slice(0, stride);
-  if (patient && repair(g, u, patient.id, Math.min(850, 220 * stride))) return;
+  const delay = march(g, u, route);
   const target = inRange();
-  if (target && !retreat) strike(g, u, target, Math.min(850, 220 * stride));
-  else if (u.kind === 'Protectors') {
-    for (const ally of [...g.troops, ...g.pilots])
-      if (ally.team === u.team && distanceTo(u, ally) === 1) ally.shield = true;
-  }
+  if (target && !retreat) strike(g, u, target, delay);
+  else if (u.kind === 'Protectors') shieldAllies(g, u, delay);
 }
 // A roster is fixed at the start of the turn. Losses cannot cause a second
 // activation, and newly manufactured units join the following turn.
@@ -207,7 +338,7 @@ function finishTurn(g) {
     unit.moved = false;
     unit.acted = false;
     unit.skipped = false;
-    unit.shield = false;
+    if (!g.side || unit.team === g.side) unit.shield = false;
   }
   g.turn++;
   g.second = 0;
@@ -305,6 +436,8 @@ export function advanceTurn(state, action) {
     if (!g.winner && g.second % 2 === 0) heal(g, false);
     if (g.second === turnSeconds) finishTurn(g);
   } else if (action.type === 'end' && g.side && !g.path.length) {
+    // The AI's shields last through the player's response, then expire.
+    for (const unit of g.troops) if (unit.team !== g.side) unit.shield = false;
     simulate(g, turnSeconds);
     if (g.dead) return g;
     if (!g.winner && g.side) heal(g, true);
