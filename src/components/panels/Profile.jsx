@@ -1,5 +1,6 @@
 import { useRef, useLayoutEffect } from 'react';
 import Control from '../hud/Control';
+import { copyright, licenseUrl } from '../../copyright';
 import { animatePortrait } from '../../motion/animatePortrait';
 import './Profile.css';
 
@@ -46,6 +47,9 @@ export default function Profile({ close }) {
           I co-organized JAC Hacks 2026 for over 120 participants and designed
           the event’s logos, posters and stickers.
         </p>
+        <a className="copyright" href={licenseUrl} target="_blank" rel="license noopener noreferrer">
+          {copyright}
+        </a>
       </section>
     </dialog>
   );

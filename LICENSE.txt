@@ -1,0 +1,16 @@
+Copyright © 2026 Artiom Sova. All rights reserved.
+
+This notice covers my original work in this portfolio, including source
+and compiled code, artwork, illustrations, posters, animations, game
+assets, interface designs and text.
+
+You may visit the website, play its games and share links to it.
+
+You need my prior written permission to reuse my work, in whole or in
+part. This includes copying, modifying, distributing, republishing,
+selling, licensing or incorporating it into another project. This applies
+to commercial and noncommercial uses, even if you give me credit.
+
+This notice does not limit rights provided by applicable law, existing
+licenses or GitHub's Terms of Service. Third-party materials and the work
+of other contributors remain subject to their respective terms.
