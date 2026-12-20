@@ -117,10 +117,12 @@
 }
 .landing[data-assemble] .landing-owl {
   transform: translateY(var(--owl-lift));
-  transition: transform 0.24s 0.06s cubic-bezier(0.2, 0.8, 0.3, 1);
+  transition: transform calc(var(--entry-duration) * 0.35)
+    calc(var(--entry-duration) * 0.08) cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .landing[data-assemble]:not([data-reveal]) .assembly {
-  animation: assembly-pulse 0.7s 0.46s ease-in-out infinite alternate;
+  animation: assembly-pulse 0.7s calc(var(--entry-duration) * 0.66) ease-in-out
+    infinite alternate;
 }
 @keyframes assembly-pulse {
   to {
@@ -128,8 +130,9 @@
   }
 }
 .landing .assembly i {
-  animation: assemble-hex 0.2s var(--delay) cubic-bezier(0.2, 0.8, 0.3, 1)
-    backwards;
+  /* The sixth hex settles just before the reveal starts at 61%. */
+  animation: assemble-hex calc(var(--entry-duration) * 0.27) var(--delay)
+    cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 @keyframes assemble-hex {
   from {
@@ -139,10 +142,10 @@
   }
 }
 .landing[data-reveal] {
-  animation: reveal-board 0.68s ease-out both;
+  animation: reveal-board var(--entry-duration) ease-out both;
 }
 .landing[data-reveal] .assembly {
-  animation: fold-hex 0.68s ease-in both;
+  animation: fold-hex var(--entry-duration) ease-in both;
 }
 @keyframes fold-hex {
   0%,

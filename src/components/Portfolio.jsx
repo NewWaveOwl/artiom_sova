@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Loading from './hud/Loading';
+import Loading, { entryDurationMs } from './hud/Loading';
 import { warmMap } from './board/MobileMap';
 import { sprite } from './board/Unit';
 import HexBoard from './board/HexBoard';
@@ -38,7 +38,7 @@ export default function Portfolio() {
       return;
     }
     // Also release the overlay if the browser cancels the CSS animation.
-    const safety = setTimeout(() => setRevealed(true), 900);
+    const safety = setTimeout(() => setRevealed(true), entryDurationMs + 250);
     return () => clearTimeout(safety);
   }, [entered, ready, revealed]);
   useEffect(() => {
