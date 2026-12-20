@@ -28,15 +28,7 @@
 }
 .viewport[data-paused]
   .world
-  :is(
-    .cloud,
-    .mist,
-    .reflection,
-    .swamp,
-    .unit,
-    .tower-light,
-    .production-pair
-  ),
+  :is(.cloud, .mist, .reflection, .swamp, .unit, .production-pair),
 .viewport[data-paused] .world :is(.beacon, .heal-tower, .unit)::before {
   animation-play-state: paused !important;
 }

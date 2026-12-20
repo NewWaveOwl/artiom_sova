@@ -5,7 +5,7 @@ import Terrain from './board/Terrain';
 import Fog from './board/Fog';
 import Beacon from './board/Beacon';
 import { HealingTower } from './board/Battlefield';
-import { daylight, towerPhase } from './board/daylight';
+import { daylight } from './board/daylight';
 import { sprite } from './board/Unit';
 import { drawDay } from '../motion/drawDay';
 import { Glyph } from './hud/Control';
@@ -26,7 +26,7 @@ const ideas = [
   ],
   [
     'Tower lights',
-    'A spark circles each healing tower once per turn, glowing gold by day and ice blue at night.',
+    'The lights on healing towers brighten at dusk and fade at dawn.',
   ],
   [
     'Flyover',
@@ -43,7 +43,7 @@ const known = new Set(
 const vault = { id: '-2,-2', number: 3, name: 'TONKK', color: '#193039' };
 const hidden = { ...vault, id: '2,-4' };
 
-const Scene = memo(function Scene({ signal }) {
+const Scene = memo(function Scene() {
   return (
     <>
       <div className="world">
@@ -51,8 +51,8 @@ const Scene = memo(function Scene({ signal }) {
         <Fog explored={known} />
         <Beacon vault={vault} />
         <Beacon vault={hidden} veiled />
-        <HealingTower id="2,0" signal={signal} />
-        <HealingTower id="-2,2" signal={signal} />
+        <HealingTower id="2,0" />
+        <HealingTower id="-2,2" />
         <HealingTower id="-2,-4" veiled />
       </div>
       <div className="light" />
@@ -90,16 +90,7 @@ export default function DayStudy() {
           phases[Math.floor(t * 4) % 4],
         );
       }
-      if (idea === 3) {
-        const phase = t * 4;
-        for (const [key, value] of Object.entries(
-          towerPhase({
-            turn: Math.floor(phase) + 1,
-            second: (phase % 1) * turnSeconds,
-          }),
-        ))
-          node.style.setProperty(key, value);
-      } else drawDay(ctx, idea, t, w, h, scale);
+      if (idea !== 3) drawDay(ctx, idea, t, w, h, scale);
     }
     function fit() {
       w = node.clientWidth;
@@ -155,7 +146,7 @@ export default function DayStudy() {
         data-paused={!playing}
         aria-hidden="true"
       >
-        <Scene signal={idea === 3} />
+        <Scene />
         <canvas ref={canvas} />
         <div className="study-pilot">
           <img src={sprite('Breacher')} alt="" />

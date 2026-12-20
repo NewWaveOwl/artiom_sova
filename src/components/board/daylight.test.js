@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cycle, daylight, towerPhase, mobileTint } from './daylight.js';
+import { cycle, daylight, mobileTint } from './daylight.js';
 import { turnSeconds } from '../../actions/startGame.js';
 
 test('the daylight preview follows the same four turns as the map', () => {
@@ -22,17 +22,12 @@ test('reduced motion keeps reflections still and leaves night lights on', () => 
   assert.equal(night['--lamps'], 1);
 });
 
-test('tower light orbits once per turn without reversing at midnight', () => {
-  const angle = (turn, second) =>
-    parseFloat(towerPhase({ turn, second })['--tower-angle']);
-  assert.equal(angle(1, 0), 0);
-  assert.equal(angle(1, turnSeconds / 2), 180);
-  assert.equal(angle(5, 0) - angle(4, 0), 360);
-  assert.equal(angle(5, 0) - angle(4, turnSeconds - 1), 360 / turnSeconds);
-  assert.notEqual(
-    towerPhase({ turn: 1, second: 0 })['--tower-light'],
-    towerPhase({ turn: 3, second: 0 })['--tower-light'],
-  );
+test('stationary tower lamps brighten at dusk and stay lit through midnight', () => {
+  const lamps = (turn, second) => daylight(cycle({ turn, second }))['--lamps'];
+  assert.equal(lamps(2, 0), 0);
+  assert.ok(lamps(3, 0) > 0);
+  assert.equal(lamps(3, turnSeconds - 1), 1);
+  assert.equal(lamps(4, 0), 1);
 });
 
 test('mobile tint matches the composited dusk and night layers', () => {

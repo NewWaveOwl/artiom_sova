@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 import owl from '../../assets/game/ControlsOwlSignature.svg?url';
 import './Loading.css';
 
+export const entryDurationMs = 1200;
+
 // The motion study scrubs the same six pieces that animate at entry.
 export function HexAssembly({ progress }) {
   return (
@@ -9,7 +11,7 @@ export function HexAssembly({ progress }) {
       {Array.from({ length: 6 }, (_, i) => {
         const style = {
           '--angle': i * 60 - 90 + 'deg',
-          '--delay': i * 48 + 'ms',
+          '--delay': (i * entryDurationMs) / 15 + 'ms',
         };
         if (progress !== undefined) {
           const ease = (n) => 1 - (1 - Math.max(0, Math.min(1, n))) ** 3;
@@ -48,6 +50,7 @@ export default function Loading({ enter, assembling, reveal, finish }) {
   return (
     <section
       className="landing"
+      style={{ '--entry-duration': entryDurationMs + 'ms' }}
       data-assemble={assembling || undefined}
       data-reveal={reveal || undefined}
       onAnimationEnd={(e) => {

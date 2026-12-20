@@ -33,6 +33,12 @@
   width: min(100cqw, calc(100cqh * var(--ratio)));
   isolation: isolate;
 }
+.atlas .map canvas.terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .map button {
   position: absolute;
   translate: -50% -50%;
