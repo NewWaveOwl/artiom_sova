@@ -1,5 +1,6 @@
 ---
 import SiteIcons from '../components/SiteIcons.astro';
+import { copyright, licenseUrl } from '../copyright';
 import MotionPreview from '../components/MotionPreview.jsx';
 ---
 <!doctype html>
@@ -7,5 +8,7 @@ import MotionPreview from '../components/MotionPreview.jsx';
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="robots" content="noindex"/>
 <SiteIcons />
+<meta name="copyright" content={copyright} />
+<link rel="license" href={licenseUrl} />
 <title>Grid Runner Hex · Motion previews</title>
 </head><body><MotionPreview client:only="react" /></body></html>

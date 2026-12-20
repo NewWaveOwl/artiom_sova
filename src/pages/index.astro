@@ -1,5 +1,6 @@
 ---
 import SiteIcons from '../components/SiteIcons.astro';
+import { copyright, licenseUrl } from '../copyright';
 import Portfolio from '../components/Portfolio.jsx';
 import terrain from '../assets/game/ArtworkMap2.png?url';
 import breacher from '../assets/game/unit_breacher.png?url';
@@ -14,6 +15,8 @@ import breacher from '../assets/game/unit_breacher.png?url';
     <link rel="preload" as="image" href={breacher} />
     <link rel="preload" as="image" href={terrain} />
     <SiteIcons />
+    <meta name="copyright" content={copyright} />
+    <link rel="license" href={licenseUrl} />
     <title>Artiom Sova | Portfolio</title>
   </head>
   <body>

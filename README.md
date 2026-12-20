@@ -12,6 +12,10 @@ Explore my games, apps, design work and art across ten vaults on a map from [New
 
 Use **Vaults** to browse every project directly, or select the **owl** to read about me.
 
+## Copyright
+
+© 2026 Artiom Sova. [All rights reserved](LICENSE.txt). Reusing my original code, artwork or designs requires my prior written permission, even with credit. Third-party materials retain their own licenses.
+
 ## Run locally
 
 Use Node.js 24.19+ and npm.
