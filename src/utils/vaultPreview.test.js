@@ -24,12 +24,12 @@ test('all gallery items, the movie poster and both planner covers have small Web
     assert.ok(img.length < 100 * 1024, name);
   }
 });
-test('Campus Events keeps the visited tile, cover and seven lightweight design shortcuts', () => {
+test('Campus Events keeps the visited tile, cover and three poster shortcuts', () => {
   const events = vaults.find((v) => v.id === '-4,-6');
   assert.equal(events.name, 'Campus Events');
   assert.equal(events.thumbnailStrip, true);
   assert.equal(nearestPreview(vaults, events.id, null, true), 'Jac2027.svg');
-  assert.equal(new Set(events.images).size, 7);
+  assert.deepEqual(events.images, ['Jac2027.svg', 'Jac2026.svg', 'CodingPrint.webp']);
   for (const file of events.images) {
     const tiny = readFileSync(
       new URL(
