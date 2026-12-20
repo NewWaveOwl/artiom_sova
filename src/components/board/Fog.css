@@ -210,24 +210,6 @@
 .map-fog {
   z-index: 1;
 }
-.tower-marker {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  top: -21px;
-  left: -5px;
-  pointer-events: none;
-  border-radius: 50%;
-  background: var(--tower-light);
-  transform: scaleY(0.56) rotate(var(--tower-angle)) translateY(-68px)
-    scale(1.25);
-  transition: transform 0.16s linear;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tower-marker {
-    display: none;
-  }
-}
 .viewport[data-mobile]
   .world
   :is(.site, .troop, .heal-tower, .unit, .beacon)
@@ -263,7 +245,4 @@
 .viewport[data-mobile] .light::before,
 .viewport[data-mobile] .light::after {
   content: none;
-}
-.viewport[data-mobile][data-dragging] .tower-marker {
-  transition: none;
 }

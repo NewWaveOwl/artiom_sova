@@ -575,7 +575,6 @@ function BoardSession({ reset }) {
                   objective={
                     briefing?.icon === 'attack' ? briefing.enemy : undefined
                   }
-                  mobile={mobile || !!board.scene}
                   highlight={highlight}
                   game={game}
                   targets={repairing ? [] : options}

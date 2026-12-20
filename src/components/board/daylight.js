@@ -20,17 +20,6 @@ export function daylight(phase, reduced = false) {
   };
 }
 
-// Keep increasing the angle across midnight so the spark never spins backwards.
-export function towerPhase({ turn, second }) {
-  const progress = second / turnSeconds;
-  return {
-    '--tower-angle': (turn - 1 + progress) * 360 + 'deg',
-    '--tower-progress': progress,
-    '--ripple-duration': second === 0 ? '0s' : '1s',
-    '--tower-light': (turn - 1) % 4 < 2 ? '#fff1aa' : '#c6faff',
-  };
-}
-
 // Flatten the two translucent overlays (twilight over night) into one color.
 // A phone can paint it on the simulation tick without animating two full screens.
 export function mobileTint(light) {

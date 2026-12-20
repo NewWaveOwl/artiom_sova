@@ -19,8 +19,7 @@ import Quarry from '../../assets/game/building_alloyquarry.png?url';
 import Refinery from '../../assets/game/building_alloymultiplicator.png?url';
 import Fuel from '../../assets/game/building_fuelextractor.png?url';
 import { Glyph } from '../hud/Control';
-import { cycle, daylight, towerPhase, mobileTint } from './daylight';
-import TowerLight from './TowerLight';
+import { cycle, daylight, mobileTint } from './daylight';
 import './Battlefield.css';
 
 const resources = { Quarry, Refinery, Fuel };
@@ -41,11 +40,7 @@ export function Sunlight({ game, mobile }) {
     }
     layer.current.style.removeProperty('background-color');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const clock = { turn, second };
-    const lighting = {
-      ...daylight(cycle(clock), reduced),
-      ...towerPhase(clock),
-    };
+    const lighting = daylight(cycle({ turn, second }), reduced);
     for (const [key, value] of Object.entries(lighting))
       root.style.setProperty(key, value);
   }, [turn, second, mobile, winner]);
@@ -53,13 +48,7 @@ export function Sunlight({ game, mobile }) {
     <div ref={layer} aria-hidden="true" className={'light ' + (winner || '')} />
   );
 }
-export function HealingTower({
-  id,
-  veiled,
-  highlight,
-  signal = false,
-  marker,
-}) {
+export function HealingTower({ id, veiled, highlight }) {
   return (
     <div
       className={veiled ? 'heal-tower veiled' : 'heal-tower'}
@@ -77,13 +66,6 @@ export function HealingTower({
         src={tower}
         alt={veiled ? '' : 'Healing tower'}
       />
-      {signal &&
-        !veiled &&
-        (marker ? (
-          <span className="tower-marker" style={marker} aria-hidden="true" />
-        ) : (
-          <TowerLight />
-        ))}
       {!veiled && <Glyph icon="heal" />}
     </div>
   );
@@ -149,14 +131,12 @@ export function Army({
   targets,
   choose,
   highlight,
-  mobile,
   objective,
   roster,
   visible,
   quiet,
   openHQ,
 }) {
-  const marker = mobile ? towerPhase(game) : null;
   const occupied = new Set([...game.troops, ...game.pilots].map((t) => t.at));
   const lanes = new Map();
   // Once an effect was outside the camera or behind a vault, do not
@@ -277,8 +257,6 @@ export function Army({
           id={id}
           veiled={!inSight(game, id)}
           highlight={highlight}
-          signal={!game.winner && !quiet && visible(id)}
-          marker={marker}
         />
       ))}
       {game.troops
