@@ -32,3 +32,23 @@ export function mapRenderer(mobile, choice) {
   if (choice === 'classic') return false;
   return mobile || choice === 'pixi';
 }
+
+// Sample only consecutive animation frames during a walk. Pauses between
+// steps, tab switches and individual loading hitches aren't slow rendering.
+export function walkMonitor() {
+  let last = null;
+  let wasWalking = false;
+  let slowMs = 0;
+  return (now, walking) => {
+    if (last !== null && now - last > 1000) slowMs = 0;
+    const elapsed = walking && wasWalking ? now - last : 0;
+    last = now;
+    wasWalking = walking;
+    if (elapsed <= 0 || elapsed > 1000) return false;
+    // Fall back after sustained rendering below ~22 fps. Cap each sample
+    // so a single long task cannot cause a renderer switch.
+    const change = elapsed > 45 ? Math.min(elapsed, 200) : -elapsed;
+    slowMs = Math.max(0, slowMs + change);
+    return slowMs >= 1500;
+  };
+}

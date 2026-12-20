@@ -21,6 +21,7 @@ import mist from '../../assets/game/smoke_09.png?url';
 import smoke from '../../assets/game/smoke_02.png?url';
 
 import { loadMapAssets } from './mapAssets';
+import { revealBounds } from './fogUpload';
 import { compactScreen } from '../../utils/useCompactScreen';
 
 const { style, width, height } = terrainProps(field);
@@ -59,8 +60,8 @@ export function warmMap() {
 // Zoom and drag move the finished surfaces without changing their resolution.
 const landScale = 0.7;
 const fogScale = 0.3;
-function surface(canvas) {
-  const ctx = canvas.getContext('2d');
+function surface(canvas, options) {
+  const ctx = canvas.getContext('2d', options);
   if (!ctx) throw new Error('Canvas unavailable');
   const scale = canvas.width / field.w;
   ctx.setTransform(scale, 0, 0, scale, -field.left * scale, -field.top * scale);
@@ -130,7 +131,7 @@ function revealStamp() {
   const stamp = document.createElement('canvas');
   const radius = 96;
   stamp.width = stamp.height = Math.ceil(2 * radius * fogScale);
-  const ctx = stamp.getContext('2d');
+  const ctx = stamp.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Canvas unavailable');
   ctx.scale(fogScale, fogScale);
   ctx.translate(radius - terrain.x, radius - terrain.y);
@@ -146,11 +147,16 @@ function revealStamp() {
 }
 
 function fogPainter(canvas, cloud, haze) {
-  const ctx = surface(canvas);
+  // Keep the mutable mask CPU-backed. Reading a small patch must not wait
+  // for GPU rendering of the entire canvas on each step.
+  const ctx = surface(canvas, { willReadFrequently: true });
   const bounds = new Path2D(board);
   const { stamp, radius } = revealStamp();
   let known;
   function fill() {
+    // Release the old clip when resetting or when a late cloud image arrives.
+    // A restore on a new context with no saved state is a no-op.
+    ctx.restore();
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#ddeae6';
@@ -173,22 +179,26 @@ function fogPainter(canvas, cloud, haze) {
     repeat(cloud, 570, 480, 0.75);
     repeat(haze, 415, 400, 0.6);
     ctx.globalAlpha = 1;
-    known = new Set();
-  }
-  return (explored) => {
-    if (!known || known.size > explored.size) fill();
-    if (known.size === explored.size) return;
     ctx.save();
     ctx.clip(bounds);
     ctx.globalCompositeOperation = 'destination-out';
+    known = new Set();
+  }
+  return (explored) => {
+    const reset = !known || known.size > explored.size;
+    if (reset) fill();
+    else if (known.size === explored.size) return null;
+    const centers = [];
     const side = stamp.width / fogScale;
     for (const id of explored) {
       if (known.has(id)) continue;
-      const { x, y } = center(id);
+      const position = center(id);
+      centers.push(position);
+      const { x, y } = position;
       ctx.drawImage(stamp, x - radius, y - radius, side, side);
       known.add(id);
     }
-    ctx.restore();
+    return reset ? 'full' : revealBounds(canvas, field, centers, radius, side);
   };
 }
 function MobileMap({ land, explored, upload, fallbackRenderer }) {
@@ -265,8 +275,9 @@ function MobileMap({ land, explored, upload, fallbackRenderer }) {
   useLayoutEffect(() => {
     if (!paint) return;
     try {
-      paint(explored);
-      upload?.('fog', fog.current, size);
+      const change = paint(explored);
+      if (change)
+        upload?.('fog', fog.current, size, change === 'full' ? null : change);
     } catch {
       fallbackRenderer?.('Fog texture unavailable');
       setPaint(null);

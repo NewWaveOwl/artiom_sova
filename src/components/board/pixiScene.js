@@ -4,14 +4,22 @@ import {
   Sprite,
   Texture,
   CanvasSource,
+  extensions,
+  ExtensionType,
 } from 'pixi.js';
+import { uploadFog } from './fogUpload';
 import { point } from '../../utils/hexCoordinates';
-import { inFrame, pixelRatio, project } from './mapView';
+import { inFrame, pixelRatio, project, walkMonitor } from './mapView';
 import { textureKey, makeArt, tintStamp } from './mapTextures';
 
 const order = { ring: 2, flag: 3, site: 4, heal: 4, hq: 5, troop: 6, unit: 7 };
 
-export async function createScene(canvas, world, fail) {
+extensions.add({
+  extension: { type: ExtensionType.TextureUploaderWebGL, name: 'mapFog' },
+  upload: uploadFog,
+});
+
+export async function createScene(canvas, world, fail, monitorWalks) {
   const root = world.parentElement;
   const renderer = new WebGLRenderer();
   const width = root.clientWidth,
@@ -43,6 +51,7 @@ export async function createScene(canvas, world, fail) {
   let pose;
   let land, fog;
   const lastAt = new WeakMap();
+  const slowWalk = walkMonitor();
   function texture(key, build, pixel = false) {
     if (!textures.has(key)) {
       const source = new CanvasSource({
@@ -114,6 +123,13 @@ export async function createScene(canvas, world, fail) {
     frame = null;
     try {
       paint(now);
+      if (
+        monitorWalks &&
+        slowWalk(now, moving.size > 0 && !root.dataset.dragging)
+      ) {
+        cancelFrame();
+        fail('Sustained slow animation during movement');
+      }
     } catch (error) {
       fail(error);
     }
@@ -142,10 +158,11 @@ export async function createScene(canvas, world, fail) {
   observer.observe(root);
   const events = ['transitionrun', 'transitionend', 'transitioncancel'];
   for (const type of events) world.addEventListener(type, transition);
-  function surface(kind, source, rect) {
+  function surface(kind, source, rect, reveal) {
     let sprite = kind === 'land' ? land : fog;
     if (!sprite) {
       sprite = new Sprite(texture(kind, () => source));
+      if (kind === 'fog') sprite.texture.source.uploadMethodId = 'mapFog';
       sprite.position.set(rect.left, rect.top);
       sprite.width = rect.width;
       sprite.height = rect.height;
@@ -154,7 +171,10 @@ export async function createScene(canvas, world, fail) {
       layers[0].sortChildren();
       if (kind === 'land') land = sprite;
       else fog = sprite;
-    } else sprite.texture.source.update();
+    } else {
+      if (kind === 'fog') sprite.texture.source.reveal = reveal;
+      sprite.texture.source.update();
+    }
     request();
   }
   function track(img, duration) {
